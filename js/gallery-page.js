@@ -104,7 +104,10 @@
     });
   };
 
-  const visible = () => (filter === 'all' ? items : items.filter(p => p.cat === filter));
+  // Videos live only in their own tab, "Wszystkie" shows the graphic work
+  const SEPARATE = ['film'];
+  const inAll = p => !SEPARATE.includes(p.cat);
+  const visible = () => (filter === 'all' ? items.filter(inAll) : items.filter(p => p.cat === filter));
 
   const show = async (animate) => {
     list = visible();
@@ -124,7 +127,7 @@
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
     const label = c => LABELS[c] || items.find(p => p.cat === c)?.catLabel || c;
-    const defs = [['all', 'Wszystkie', items.length], ...present.map(c => [c, label(c), items.filter(p => p.cat === c).length])];
+    const defs = [['all', 'Wszystkie', items.filter(inAll).length], ...present.map(c => [c, label(c), items.filter(p => p.cat === c).length])];
     chips.innerHTML = defs.map(([k, l, n]) => `<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${k === filter}">${esc(l)}<small>${n}</small></button>`).join('');
     bar.hidden = present.length < 2;
     chips.onclick = e => {
@@ -181,6 +184,9 @@
     const want = new URLSearchParams(location.search).get('kat');
     filter = want && items.some(p => p.cat === want) ? want : 'all';
     const wanted = new URLSearchParams(location.search).get('projekt');
+    // A shared link to a video opens the video tab, since videos are not in "Wszystkie"
+    const wantedItem = wanted && items.find(p => p.id === wanted);
+    if (wantedItem && filter === 'all' && !inAll(wantedItem)) filter = wantedItem.cat;
     buildChips();
     await show(false);
     const at = wanted ? list.findIndex(p => p.id === wanted) : -1;
