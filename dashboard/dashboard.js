@@ -945,7 +945,8 @@ function renderGallery() {
       el.draggable = true;
     }
 
-    const thumbSrc = g.imageUrl || (g.videoUrl ? parseVideo(g.videoUrl)?.poster : '');
+    const coverIsVideo = !!(g.imageUrl && parseVideo(g.imageUrl));
+    const thumbSrc = (coverIsVideo ? '' : g.imageUrl) || parseVideo(g.videoUrl || (coverIsVideo ? g.imageUrl : ''))?.poster || '';
     const thumbHtml = thumbSrc
       ? `<img class="drag-thumb" src="${escHtml(thumbSrc)}" alt="${escHtml(g.title || '')}" loading="lazy">`
       : `<div class="drag-thumb-placeholder"><i class="icon--fa6-regular icon--fa6-regular--image"></i></div>`;
@@ -964,6 +965,7 @@ function renderGallery() {
         <div class="drag-meta">
           <span class="${catClass}">${catLabel}</span>
           ${g.videoUrl ? ` · ${g.vertical ? 'Pionowy short' : 'Poziomy film'}` : ''}
+          ${!g.videoUrl && g.imageUrl && parseVideo(g.imageUrl) ? ' · <b style="color:#b45309">link do filmu w polu okładki, otwórz i zapisz, żeby poprawić</b>' : ''}
           ${g.tools ? ` · ${escHtml(g.tools)}` : ''}
           ${g.year  ? ` · ${escHtml(g.year)}`  : ''}
         </div>
@@ -1090,7 +1092,13 @@ function openGalleryModal(id = null) {
     document.getElementById('gTime').value  = g.time     || '';
     document.getElementById('gYear').value  = g.year     || '';
     document.getElementById('gVideo').value = g.videoUrl || '';
-    document.getElementById('gVertical').value = g.vertical ? '1' : '0';
+    // Older entries kept the video link in the cover field: move it where it belongs
+    if (g.imageUrl && parseVideo(g.imageUrl)) {
+      if (!g.videoUrl) document.getElementById('gVideo').value = g.imageUrl;
+      document.getElementById('gUrl').value = '';
+    }
+    const guess = parseVideo(g.videoUrl || g.imageUrl);
+    document.getElementById('gVertical').value = (typeof g.vertical === 'boolean' ? g.vertical : !!guess?.short) ? '1' : '0';
   } else {
     document.getElementById('galleryForm').reset();
     if (activeGalleryCat !== 'all') document.getElementById('gCat').value = activeGalleryCat;
@@ -1122,40 +1130,7 @@ document.getElementById('gVideo').addEventListener('input', e => {
   const v = parseVideo(e.target.value);
   if (v?.short) document.getElementById('gVertical').value = '1';
   updateGalleryPreview(document.getElementById('gUrl').value.trim());
-  if (v?.kind === 'tiktok') fetchTiktokCover(e.target.value.trim(), v.id);
 });
-
-/* TikTok has no fixed thumbnail address: ask its oEmbed for the cover and keep a copy on Cloudinary,
-   because TikTok's own image links expire after a while */
-let tiktokCoverFor = null;
-async function fetchTiktokCover(link, id) {
-  const cover = document.getElementById('gUrl');
-  if (cover.value.trim() || tiktokCoverFor === id) return;
-  tiktokCoverFor = id;
-  try {
-    const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(link)}`);
-    if (!res.ok) throw new Error('oEmbed ' + res.status);
-    const info = await res.json();
-    if (!info.thumbnail_url) throw new Error('brak miniatury');
-    const title = document.getElementById('gTitle');
-    if (!title.value.trim() && info.title) title.value = info.title.slice(0, 80);
-
-    const formData = new FormData();
-    formData.append('file', info.thumbnail_url);
-    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-    const up = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
-    const data = await up.json().catch(() => ({}));
-    if (!up.ok || !data.secure_url) throw new Error(data.error?.message || 'Cloudinary');
-    if (parseVideo(document.getElementById('gVideo').value)?.id !== id || cover.value.trim()) return;
-    cover.value = data.secure_url;
-    updateGalleryPreview(data.secure_url);
-    toast('Okładka pobrana z TikToka');
-  } catch (err) {
-    console.warn('Okładka TikTok:', err);
-    tiktokCoverFor = null;
-    toast('Nie udało się pobrać okładki z TikToka, wgraj ją ręcznie przyciskiem „Prześlij plik”', 'error');
-  }
-}
 
 function closeGalleryModal() {
   document.getElementById('galleryModal').classList.remove('open');
@@ -1169,7 +1144,15 @@ document.getElementById('gUrl').addEventListener('input', e => {
 function updateGalleryPreview(url) {
   const wrap = document.getElementById('galleryImgPreview');
   if (!wrap) return;
-  if (!url && isFilmCat()) url = parseVideo(document.getElementById('gVideo').value)?.poster || '';
+  if (url && parseVideo(url)) url = '';
+  if (!url && isFilmCat()) {
+    const v = parseVideo(document.getElementById('gVideo').value);
+    url = v?.poster || '';
+    if (v && !url) {
+      wrap.innerHTML = `<div class="img-preview-placeholder"><i class="icon--fa6-regular icon--fa6-regular--image"></i>${v.kind === 'tiktok' ? 'TikTok nie udostępnia miniatur.' : 'Ten film nie ma automatycznej miniatury.'} Wgraj okładkę (np. zrzut klatki) albo zostaw pustą, wtedy w galerii pojawi się ciemna karta z przyciskiem odtwarzania.</div>`;
+      return;
+    }
+  }
   if (url) {
     wrap.innerHTML = `<img src="${escHtml(url)}" alt="podgląd"
       onerror="this.parentElement.innerHTML='<div class=\\'img-preview-placeholder\\'><i class=\\'icon--fa6-solid icon--fa6-solid--triangle-exclamation\\'></i>Nie można załadować obrazu</div>'">`;
@@ -1183,6 +1166,22 @@ function updateGalleryPreview(url) {
 document.getElementById('galleryForm').addEventListener('submit', async e => {
   e.preventDefault();
   const film  = isFilmCat();
+  // A video link pasted into the cover field: move it to the video field, a cover must be an image
+  const coverInput = document.getElementById('gUrl');
+  if (parseVideo(coverInput.value)) {
+    const videoInput = document.getElementById('gVideo');
+    if (film && !videoInput.value.trim()) {
+      videoInput.value = coverInput.value.trim();
+      if (parseVideo(videoInput.value)?.short) document.getElementById('gVertical').value = '1';
+    }
+    coverInput.value = '';
+    if (!film) {
+      toast('W polu zdjęcia jest link do filmu. Wybierz kategorię „Filmy i shorty” albo wklej adres obrazka.', 'error');
+      syncGalleryKind();
+      return;
+    }
+    toast('Link do filmu przeniesiony z pola okładki do pola filmu');
+  }
   const video = film ? parseVideo(document.getElementById('gVideo').value) : null;
   if (film && !video) {
     const raw = document.getElementById('gVideo').value.trim();
@@ -1191,12 +1190,7 @@ document.getElementById('galleryForm').addEventListener('submit', async e => {
       : 'Nieobsługiwany link. Wklej link z YouTube, TikToka albo plik .mp4', 'error');
     return;
   }
-  if (film && !document.getElementById('gUrl').value.trim() && !video.poster) {
-    toast(video.kind === 'tiktok'
-      ? 'Filmy z TikToka potrzebują okładki. Wgraj ją przyciskiem „Prześlij plik”.'
-      : 'Ten link nie ma automatycznej miniatury, dodaj okładkę', 'error');
-    return;
-  }
+
   const btn = document.getElementById('gallerySaveBtn');
   btn.disabled    = true;
   btn.textContent = 'Zapisuję...';

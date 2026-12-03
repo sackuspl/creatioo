@@ -89,17 +89,18 @@
       const col = cols.reduce((a, b) => (b.h < a.h ? b : a));
       col.h += 1 / (p.ar || 4 / 3) + capH;
       const title = p.title || p.label;
-      col.html += `<button class="shot${p.video ? ' is-video' : ''}" type="button" data-i="${i}" style="--d:${col.c * 70}ms" aria-label="${p.video ? 'Odtwórz' : 'Powiększ'}: ${esc(p.alt)}"><span class="shot-img" style="--ar:${(p.ar || 4 / 3).toFixed(4)}">${p.video ? '<span class="play" aria-hidden="true"></span>' : ''}<img src="${esc(p.thumb)}"${p.srcset ? ` srcset="${esc(p.srcset)}" sizes="${SIZES}"` : ''} alt="${esc(p.alt)}" decoding="async"${i > 5 ? ' loading="lazy"' : ''}></span><span class="cap" aria-hidden="true"><b>${esc(title)}</b>${p.title ? `<small>${esc(p.label)}</small>` : ''}</span></button>`;
+      col.html += `<button class="shot${p.video ? ' is-video' : ''}" type="button" data-i="${i}" style="--d:${col.c * 70}ms" aria-label="${p.video ? 'Odtwórz' : 'Powiększ'}: ${esc(p.alt)}"><span class="shot-img" style="--ar:${(p.ar || 4 / 3).toFixed(4)}">${p.video ? '<span class="play" aria-hidden="true"></span>' : ''}${p.img ? `<img src="${esc(p.thumb)}"${p.srcset ? ` srcset="${esc(p.srcset)}" sizes="${SIZES}"` : ''} alt="${esc(p.alt)}" decoding="async"${i > 5 ? ' loading="lazy"' : ''}>` : `<span class="shot-ph" aria-hidden="true"><small>${p.video?.kind === 'tiktok' ? 'TikTok' : 'Wideo'}</small></span>`}</span><span class="cap" aria-hidden="true"><b>${esc(title)}</b>${p.title ? `<small>${esc(p.label)}</small>` : ''}</span></button>`;
     });
     io?.disconnect();
     mas.innerHTML = cols.map(c => `<div class="mas-col">${c.html}</div>`).join('');
     mas.dataset.cols = n;
     mas.querySelectorAll('.shot').forEach(shot => {
+      io?.observe(shot);
       const img = shot.querySelector('img');
+      if (!img) return;
       withFallback(img, list[+shot.dataset.i].img);
       if (img.complete && img.naturalWidth) img.classList.add('on');
       else img.addEventListener('load', () => img.classList.add('on'), { once: true });
-      io?.observe(shot);
     });
   };
 
@@ -154,9 +155,11 @@
       docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) { console.error(e); return fail(); }
     items = docs.map(d => {
-      const video = d.videoUrl ? parseVideo(d.videoUrl) : null;
-      return { d, video, cover: d.imageUrl || video?.poster || '' };
-    }).filter(x => x.cover).map(({ d, video, cover }, i) => {
+      // A video link pasted into the cover field is treated as the video itself
+      const coverIsVideo = !!(d.imageUrl && parseVideo(d.imageUrl));
+      const video = parseVideo(d.videoUrl || (coverIsVideo ? d.imageUrl : ''));
+      return { d, video, cover: (coverIsVideo ? '' : d.imageUrl) || video?.poster || '' };
+    }).filter(x => x.cover || x.video).map(({ d, video, cover }, i) => {
       const cat = d.cat || 'inne';
       const label = LABELS[cat] || d.catLabel || cat;
       // Videos keep a fixed frame: 9:16 for shorts, 16:9 for everything else
@@ -164,7 +167,7 @@
       return {
         id: d.id, cat, label,
         title: d.title || '', desc: d.desc || '', tools: d.tools || '', time: d.time || '', year: d.year || '',
-        img: cover, probe: cdn(cover, 80), thumb: cdn(cover, 900), srcset: srcset(cover), full: cdn(cover, 1800),
+        img: cover, probe: cdn(cover, 80), thumb: cdn(cover, 900), srcset: cover ? srcset(cover) : '', full: cdn(cover, 1800),
         ...(video ? { video, vertical, ar: vertical ? 9 / 16 : 16 / 9 } : known(ratios[cover]) ? { ar: ratios[cover], measured: true } : {}),
         alt: d.title || `${label}, projekt ${i + 1}`
       };
@@ -203,7 +206,7 @@
     if (v.kind === 'youtube' || v.kind === 'tiktok') {
       lbVideo.innerHTML = `<iframe src="${esc(v.embed)}" title="${esc(p.title || 'Film')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     } else {
-      lbVideo.innerHTML = `<video src="${esc(v.src)}" poster="${esc(p.full)}" controls autoplay playsinline preload="metadata"></video>`;
+      lbVideo.innerHTML = `<video src="${esc(v.src)}"${p.img ? ` poster="${esc(p.full)}"` : ''} controls autoplay playsinline preload="metadata"></video>`;
     }
   };
 
