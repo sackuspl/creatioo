@@ -4,11 +4,16 @@
   const hasDb = () => { try { return typeof db !== 'undefined' && !!db; } catch (e) { return false; } };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const LABELS = { logo: 'Logotypy', banner: 'Bannery', miniatura: 'Miniatury', wizytowka: 'Wizytówki i ulotki', produkt: 'Produkty' };
+  const LABELS = { logo: 'Logotypy', banner: 'Bannery', miniatura: 'Miniatury', wizytowka: 'Wizytówki i ulotki', produkt: 'Produkty', film: 'Filmy i shorty' };
+  const parseVideo = u => window.creatiooVideo?.parse(u) || null;
 
   const mas = $('#mas'), bar = $('#fbar'), chips = $('#chips'), count = $('#gCount');
   const dlg = $('#lb'), lbImg = $('#lbImg'), lbCount = $('#lbCount'), lbCat = $('#lbCat'), lbTitle = $('#lbTitle'), lbDesc = $('#lbDesc'), lbMeta = $('#lbMeta');
   const lbPrev = $('#lbPrev'), lbNext = $('#lbNext'), lbClose = $('#lbClose'), lbStage = $('#lbStage');
+  const lbVideo = document.createElement('div');
+  lbVideo.className = 'lb-video';
+  lbVideo.hidden = true;
+  lbStage.appendChild(lbVideo);
 
   const cdn = (u, w) => {
     if (typeof u === 'string' && /res\.cloudinary\.com/.test(u) && u.includes('/upload/') && !/\/upload\/[^/]*(f_auto|q_auto|w_\d)/.test(u)) {
@@ -84,7 +89,7 @@
       const col = cols.reduce((a, b) => (b.h < a.h ? b : a));
       col.h += 1 / (p.ar || 4 / 3) + capH;
       const title = p.title || p.label;
-      col.html += `<button class="shot" type="button" data-i="${i}" style="--d:${col.c * 70}ms" aria-label="Powiększ: ${esc(p.alt)}"><span class="shot-img" style="--ar:${(p.ar || 4 / 3).toFixed(4)}"><img src="${esc(p.thumb)}"${p.srcset ? ` srcset="${esc(p.srcset)}" sizes="${SIZES}"` : ''} alt="${esc(p.alt)}" decoding="async"${i > 5 ? ' loading="lazy"' : ''}></span><span class="cap" aria-hidden="true"><b>${esc(title)}</b>${p.title ? `<small>${esc(p.label)}</small>` : ''}</span></button>`;
+      col.html += `<button class="shot${p.video ? ' is-video' : ''}" type="button" data-i="${i}" style="--d:${col.c * 70}ms" aria-label="${p.video ? 'Odtwórz' : 'Powiększ'}: ${esc(p.alt)}"><span class="shot-img" style="--ar:${(p.ar || 4 / 3).toFixed(4)}">${p.video ? '<span class="play" aria-hidden="true"></span>' : ''}<img src="${esc(p.thumb)}"${p.srcset ? ` srcset="${esc(p.srcset)}" sizes="${SIZES}"` : ''} alt="${esc(p.alt)}" decoding="async"${i > 5 ? ' loading="lazy"' : ''}></span><span class="cap" aria-hidden="true"><b>${esc(title)}</b>${p.title ? `<small>${esc(p.label)}</small>` : ''}</span></button>`;
     });
     io?.disconnect();
     mas.innerHTML = cols.map(c => `<div class="mas-col">${c.html}</div>`).join('');
@@ -148,14 +153,19 @@
       const snap = await db.collection('gallery').orderBy('order').get();
       docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) { console.error(e); return fail(); }
-    items = docs.filter(d => d.imageUrl).map((d, i) => {
+    items = docs.map(d => {
+      const video = d.videoUrl ? parseVideo(d.videoUrl) : null;
+      return { d, video, cover: d.imageUrl || video?.poster || '' };
+    }).filter(x => x.cover).map(({ d, video, cover }, i) => {
       const cat = d.cat || 'inne';
       const label = LABELS[cat] || d.catLabel || cat;
+      // Videos keep a fixed frame: 9:16 for shorts, 16:9 for everything else
+      const vertical = video ? (typeof d.vertical === 'boolean' ? d.vertical : video.short) : false;
       return {
         id: d.id, cat, label,
         title: d.title || '', desc: d.desc || '', tools: d.tools || '', time: d.time || '', year: d.year || '',
-        img: d.imageUrl, probe: cdn(d.imageUrl, 80), thumb: cdn(d.imageUrl, 900), srcset: srcset(d.imageUrl), full: cdn(d.imageUrl, 1800),
-        ...(known(ratios[d.imageUrl]) ? { ar: ratios[d.imageUrl], measured: true } : {}),
+        img: cover, probe: cdn(cover, 80), thumb: cdn(cover, 900), srcset: srcset(cover), full: cdn(cover, 1800),
+        ...(video ? { video, vertical, ar: vertical ? 9 / 16 : 16 / 9 } : known(ratios[cover]) ? { ar: ratios[cover], measured: true } : {}),
         alt: d.title || `${label}, projekt ${i + 1}`
       };
     });
@@ -179,13 +189,36 @@
     }
   }
 
+  const stopVideo = () => {
+    lbVideo.replaceChildren();
+    lbVideo.hidden = true;
+    lbStage.classList.remove('is-video');
+  };
+
+  const playVideo = p => {
+    const v = p.video;
+    lbStage.classList.add('is-video');
+    lbVideo.hidden = false;
+    lbVideo.style.setProperty('--vr', p.vertical ? 9 / 16 : 16 / 9);
+    if (v.kind === 'youtube') {
+      lbVideo.innerHTML = `<iframe src="${esc(v.embed)}" title="${esc(p.title || 'Film')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    } else {
+      lbVideo.innerHTML = `<video src="${esc(v.src)}" poster="${esc(p.full)}" controls autoplay playsinline preload="metadata"></video>`;
+    }
+  };
+
   const paintLightbox = () => {
     const p = list[current];
     if (!p) return;
+    stopVideo();
+    if (p.video) {
+      lbImg.removeAttribute('src');
+      playVideo(p);
+    }
     lbImg.classList.remove('on');
     lbImg.onload = () => lbImg.classList.add('on');
     lbImg.onerror = () => { if (lbImg.src !== abs(p.img)) lbImg.src = p.img; else lbImg.classList.add('on'); };
-    lbImg.src = p.full;
+    if (!p.video) lbImg.src = p.full;
     lbImg.alt = p.alt;
     lbCount.textContent = `${current + 1} / ${list.length}`;
     lbCat.textContent = p.label;
@@ -195,7 +228,7 @@
     lbMeta.innerHTML = meta.map(([k, v]) => `<span><b>${k}</b>${esc(v)}</span>`).join('');
     lbPrev.disabled = current === 0;
     lbNext.disabled = current === list.length - 1;
-    [current - 1, current + 1].forEach(i => { if (list[i]) { const im = new Image(); im.src = list[i].full; } });
+    [current - 1, current + 1].forEach(i => { if (list[i] && !list[i].video) { const im = new Image(); im.src = list[i].full; } });
   };
 
   const copyLink = $('#lbCopy');
@@ -246,6 +279,7 @@
   lbNext.onclick = () => go(1);
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target === lbStage) dlg.close(); });
   dlg.addEventListener('close', () => {
+    stopVideo();
     document.body.classList.remove('dialog-open');
     if (pushed) { pushed = false; history.back(); }
     if (opener && document.contains(opener)) opener.focus({ preventScroll: true });

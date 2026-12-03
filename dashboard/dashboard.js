@@ -849,7 +849,9 @@ const GALLERY_CATS = {
   miniatura: 'miniatury',
   wizytowka: 'Wizytówka',
   produkt:   'Produkt',
+  film:      'Film',
 };
+const parseVideo = u => window.creatiooVideo?.parse(u) || null;
 
 let activeGalleryCat = 'all';
 let editGalleryId    = null;
@@ -943,8 +945,9 @@ function renderGallery() {
       el.draggable = true;
     }
 
-    const thumbHtml = g.imageUrl
-      ? `<img class="drag-thumb" src="${escHtml(g.imageUrl)}" alt="${escHtml(g.title || '')}" loading="lazy">`
+    const thumbSrc = g.imageUrl || (g.videoUrl ? parseVideo(g.videoUrl)?.poster : '');
+    const thumbHtml = thumbSrc
+      ? `<img class="drag-thumb" src="${escHtml(thumbSrc)}" alt="${escHtml(g.title || '')}" loading="lazy">`
       : `<div class="drag-thumb-placeholder"><i class="icon--fa6-regular icon--fa6-regular--image"></i></div>`;
 
     const catLabel  = GALLERY_CATS[g.cat] || g.cat || '';
@@ -960,6 +963,7 @@ function renderGallery() {
         <div class="drag-name">${escHtml(g.title || 'Bez tytułu')}</div>
         <div class="drag-meta">
           <span class="${catClass}">${catLabel}</span>
+          ${g.videoUrl ? ` · ${g.vertical ? 'Pionowy short' : 'Poziomy film'}` : ''}
           ${g.tools ? ` · ${escHtml(g.tools)}` : ''}
           ${g.year  ? ` · ${escHtml(g.year)}`  : ''}
         </div>
@@ -1085,16 +1089,40 @@ function openGalleryModal(id = null) {
     document.getElementById('gTools').value = g.tools    || '';
     document.getElementById('gTime').value  = g.time     || '';
     document.getElementById('gYear').value  = g.year     || '';
-    document.getElementById('galleryModalTitle').textContent = 'Edytuj zdjęcie';
-    updateGalleryPreview(g.imageUrl);
+    document.getElementById('gVideo').value = g.videoUrl || '';
+    document.getElementById('gVertical').value = g.vertical ? '1' : '0';
   } else {
     document.getElementById('galleryForm').reset();
-    updateGalleryPreview('');
-    document.getElementById('galleryModalTitle').textContent = 'Dodaj zdjęcie';
+    if (activeGalleryCat !== 'all') document.getElementById('gCat').value = activeGalleryCat;
   }
+  syncGalleryKind();
 
-  setTimeout(() => document.getElementById('gUrl').focus(), 100);
+  setTimeout(() => document.getElementById(id || activeGalleryCat !== 'all' ? 'gUrl' : 'gCat').focus(), 100);
 }
+
+/* Videos: a YouTube link or an uploaded file, the cover is optional */
+const isFilmCat = () => document.getElementById('gCat').value === 'film';
+
+function syncGalleryKind() {
+  const film = isFilmCat();
+  document.getElementById('gVideoBox').hidden = !film;
+  document.getElementById('gVideo').required  = film;
+  document.getElementById('gUrl').required    = !film;
+  document.getElementById('gUrlLabel').textContent = film
+    ? 'Okładka (opcjonalnie, bez niej użyję klatki z filmu)'
+    : 'Adres zdjęcia *';
+  document.getElementById('galleryModalTitle').textContent =
+    `${editGalleryId ? 'Edytuj' : 'Dodaj'} ${film ? 'film' : 'zdjęcie'}`;
+  updateGalleryPreview(document.getElementById('gUrl').value.trim());
+}
+
+document.getElementById('gCat').addEventListener('change', syncGalleryKind);
+
+document.getElementById('gVideo').addEventListener('input', e => {
+  const v = parseVideo(e.target.value);
+  if (v?.short) document.getElementById('gVertical').value = '1';
+  updateGalleryPreview(document.getElementById('gUrl').value.trim());
+});
 
 function closeGalleryModal() {
   document.getElementById('galleryModal').classList.remove('open');
@@ -1108,6 +1136,7 @@ document.getElementById('gUrl').addEventListener('input', e => {
 function updateGalleryPreview(url) {
   const wrap = document.getElementById('galleryImgPreview');
   if (!wrap) return;
+  if (!url && isFilmCat()) url = parseVideo(document.getElementById('gVideo').value)?.poster || '';
   if (url) {
     wrap.innerHTML = `<img src="${escHtml(url)}" alt="podgląd"
       onerror="this.parentElement.innerHTML='<div class=\\'img-preview-placeholder\\'><i class=\\'icon--fa6-solid icon--fa6-solid--triangle-exclamation\\'></i>Nie można załadować obrazu</div>'">`;
@@ -1120,6 +1149,16 @@ function updateGalleryPreview(url) {
 /* Save */
 document.getElementById('galleryForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const film  = isFilmCat();
+  const video = film ? parseVideo(document.getElementById('gVideo').value) : null;
+  if (film && !video) {
+    toast('Wklej poprawny link do filmu (YouTube albo plik wideo)', 'error');
+    return;
+  }
+  if (film && !document.getElementById('gUrl').value.trim() && !video.poster) {
+    toast('Ten link nie ma automatycznej miniatury, dodaj okładkę', 'error');
+    return;
+  }
   const btn = document.getElementById('gallerySaveBtn');
   btn.disabled    = true;
   btn.textContent = 'Zapisuję...';
@@ -1137,16 +1176,24 @@ document.getElementById('galleryForm').addEventListener('submit', async e => {
     year:     document.getElementById('gYear').value.trim(),
   };
 
+  if (film) {
+    data.videoUrl = document.getElementById('gVideo').value.trim();
+    data.vertical = document.getElementById('gVertical').value === '1';
+  } else if (editGalleryId && State.gallery.find(g => g.id === editGalleryId)?.videoUrl) {
+    data.videoUrl = firebase.firestore.FieldValue.delete();
+    data.vertical = firebase.firestore.FieldValue.delete();
+  }
+
   try {
     if (editGalleryId) {
       await db.collection('gallery').doc(editGalleryId).update(data);
-      toast('Zdjęcie zaktualizowane');
+      toast(film ? 'Film zaktualizowany' : 'Zdjęcie zaktualizowane');
     } else {
       /* New item gets the next order number in its category */
       const catItems = State.gallery.filter(g => g.cat === cat);
       data.order = catItems.length;
       await db.collection('gallery').add(data);
-      toast('Zdjęcie dodane');
+      toast(film ? 'Film dodany' : 'Zdjęcie dodane');
     }
     closeGalleryModal();
     await loadGallery();
@@ -1245,4 +1292,65 @@ function setupCloudinaryUpload({ fileInputId, urlInputId, btnId, previewFn }) {
 
 setupCloudinaryUpload({ fileInputId: 'cFile', urlInputId: 'cUrl', btnId: 'cUploadBtn', previewFn: updateClientPreview });
 setupCloudinaryUpload({ fileInputId: 'pFile', urlInputId: 'pUrl', btnId: 'pUploadBtn', previewFn: updateProjectPreview });
+
+/* Video upload to Cloudinary, with progress shown on the button */
+const MAX_VIDEO_MB = 100;
+
+function uploadVideoToCloudinary(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`);
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) resolve(data.secure_url);
+      else reject(new Error(data.error?.message || 'Upload nie powiódł się.'));
+    };
+    xhr.onerror = () => reject(new Error('Brak połączenia z Cloudinary.'));
+    xhr.send(formData);
+  });
+}
+
+(() => {
+  const fileInput = document.getElementById('gVideoFile');
+  const urlInput  = document.getElementById('gVideo');
+  const btn       = document.getElementById('gVideoUploadBtn');
+  if (!fileInput || !urlInput || !btn) return;
+  const originalLabel = btn.innerHTML;
+  btn.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+      toast('Dozwolone formaty: MP4, WebM, MOV', 'error');
+      fileInput.value = '';
+      return;
+    }
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+      toast(`Film jest większy niż ${MAX_VIDEO_MB}MB. Wrzuć go na YouTube i wklej link.`, 'error');
+      fileInput.value = '';
+      return;
+    }
+
+    btn.disabled = true;
+    const label = p => { btn.innerHTML = `<i class="icon--fa6-solid icon--fa6-solid--spinner fa-spin"></i> Wysyłanie... ${p}%`; };
+    label(0);
+    try {
+      urlInput.value = await uploadVideoToCloudinary(file, label);
+      urlInput.dispatchEvent(new Event('input'));
+      toast('Film przesłany na Cloudinary');
+    } catch (err) {
+      toast('Błąd uploadu: ' + err.message, 'error');
+    } finally {
+      fileInput.value = '';
+      btn.disabled = false;
+      btn.innerHTML = originalLabel;
+    }
+  });
+})();
 setupCloudinaryUpload({ fileInputId: 'gFile', urlInputId: 'gUrl', btnId: 'gUploadBtn', previewFn: updateGalleryPreview });

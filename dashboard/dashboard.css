@@ -154,6 +154,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-o
 .gallery-cat-miniatura{background:#fbeed6;color:#7a4a05}
 .gallery-cat-wizytowka{background:#e2f2e8;color:#1f6b3b}
 .gallery-cat-produkt{background:#fbe6ea;color:#9a2941}
+.gallery-cat-film{background:#e0f1f4;color:#155e6c}
+.video-box[hidden]{display:none}
 
 /* modals */
 .modal-overlay{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:24px;background:rgba(24,25,26,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}

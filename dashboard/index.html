@@ -208,6 +208,7 @@
           <button class="gallery-dash-tab" data-cat="miniatura" type="button">Miniatury <span class="badge" id="gCount-miniatura">0</span></button>
           <button class="gallery-dash-tab" data-cat="wizytowka" type="button">Wizytówki i ulotki <span class="badge" id="gCount-wizytowka">0</span></button>
           <button class="gallery-dash-tab" data-cat="produkt" type="button">Produkty <span class="badge" id="gCount-produkt">0</span></button>
+          <button class="gallery-dash-tab" data-cat="film" type="button">Filmy i shorty <span class="badge" id="gCount-film">0</span></button>
         </div>
 
         <div class="gallery-drag-info" id="galleryDragInfo" style="display:none">
@@ -338,7 +339,39 @@
     </div>
     <form id="galleryForm">
       <div class="modal-field">
-        <label for="gUrl">Adres zdjęcia *</label>
+        <label for="gCat">Kategoria *</label>
+        <select id="gCat" required>
+          <option value="">Wybierz kategorię</option>
+          <option value="logo">Logotypy</option>
+          <option value="banner">Bannery</option>
+          <option value="miniatura">Miniatury</option>
+          <option value="wizytowka">Wizytówki i ulotki</option>
+          <option value="produkt">Produkty</option>
+          <option value="film">Filmy i shorty</option>
+        </select>
+      </div>
+
+      <div class="video-box" id="gVideoBox" hidden>
+        <div class="modal-field">
+          <label for="gVideo">Link do filmu *</label>
+          <input type="url" id="gVideo" placeholder="https://youtube.com/shorts/... lub https://youtu.be/...">
+        </div>
+        <div class="upload-row">
+          <input type="file" id="gVideoFile" accept="video/mp4,video/webm,video/quicktime" hidden>
+          <button type="button" class="btn-upload" id="gVideoUploadBtn"><i class="icon--fa6-solid icon--fa6-solid--upload"></i> Prześlij film</button>
+          <span class="upload-sep">lub wklej link z YouTube powyżej</span>
+        </div>
+        <div class="modal-field">
+          <label for="gVertical">Format</label>
+          <select id="gVertical">
+            <option value="0">Poziomy film (16:9)</option>
+            <option value="1">Pionowy short (9:16)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label for="gUrl" id="gUrlLabel">Adres zdjęcia *</label>
         <input type="url" id="gUrl" placeholder="https://res.cloudinary.com/..." required>
       </div>
 
@@ -355,18 +388,6 @@
       <div class="modal-field">
         <label for="gTitle">Tytuł projektu *</label>
         <input type="text" id="gTitle" placeholder="np. Logo - Nazwa klienta" required>
-      </div>
-
-      <div class="modal-field">
-        <label for="gCat">Kategoria *</label>
-        <select id="gCat" required>
-          <option value="">Wybierz kategorię</option>
-          <option value="logo">Logotypy</option>
-          <option value="banner">Bannery</option>
-          <option value="miniatura">Miniatury</option>
-          <option value="wizytowka">Wizytówki i ulotki</option>
-          <option value="produkt">Produkty</option>
-        </select>
       </div>
 
       <div class="modal-field">
@@ -412,6 +433,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="../js/video.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

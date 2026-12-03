@@ -250,6 +250,8 @@
   "Miniatury": "Thumbnails",
   "Wizytówki i ulotki": "Business cards & flyers",
   "Produkty": "Products",
+  "Filmy i shorty": "Videos & Shorts",
+  ", serwis wideo, z którego odtwarzane są filmy prezentowane w portfolio. Miniatury filmów ładowane są z i.ytimg.com, a odtwarzacz w trybie rozszerzonej ochrony prywatności (youtube-nocookie.com) ładuje się dopiero po otwarciu filmu.": ", a video service used to play the videos shown in the portfolio. Video thumbnails load from i.ytimg.com, and the player in privacy-enhanced mode (youtube-nocookie.com) loads only after a video is opened.",
   "Wszystkie": "All",
   "Narzędzia": "Tools",
   "Czas realizacji": "Turnaround",
@@ -323,6 +325,7 @@
       if ((match = value.match(/^Ocena (\d+) na 5$/))) return `Rated ${match[1]} out of 5`;
       if ((match = value.match(/^Zobacz projekt (.+) w galerii$/))) return `View ${en[match[1]] || match[1]} in the portfolio`;
       if ((match = value.match(/^Powiększ: (.+)$/))) return `Enlarge: ${en[match[1]] || match[1]}`;
+      if ((match = value.match(/^Odtwórz: (.+)$/))) return `Play: ${en[match[1]] || match[1]}`;
       if ((match = value.match(/^(\d+) dni( robocze| roboczych)?$/))) return `${match[1]} ${match[2] ? 'working ' : ''}days`;
     } else {
       if ((match = value.match(/^(\d+) projects?$/))) {
@@ -331,6 +334,7 @@
       if ((match = value.match(/^Rated (\d+) out of 5$/))) return `Ocena ${match[1]} na 5`;
       if ((match = value.match(/^View (.+) in the portfolio$/))) return `Zobacz projekt ${reverse[match[1]] || match[1]} w galerii`;
       if ((match = value.match(/^Enlarge: (.+)$/))) return `Powiększ: ${reverse[match[1]] || match[1]}`;
+      if ((match = value.match(/^Play: (.+)$/))) return `Odtwórz: ${reverse[match[1]] || match[1]}`;
     }
     return value;
   };
