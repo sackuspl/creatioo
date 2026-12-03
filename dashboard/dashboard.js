@@ -1122,7 +1122,40 @@ document.getElementById('gVideo').addEventListener('input', e => {
   const v = parseVideo(e.target.value);
   if (v?.short) document.getElementById('gVertical').value = '1';
   updateGalleryPreview(document.getElementById('gUrl').value.trim());
+  if (v?.kind === 'tiktok') fetchTiktokCover(e.target.value.trim(), v.id);
 });
+
+/* TikTok has no fixed thumbnail address: ask its oEmbed for the cover and keep a copy on Cloudinary,
+   because TikTok's own image links expire after a while */
+let tiktokCoverFor = null;
+async function fetchTiktokCover(link, id) {
+  const cover = document.getElementById('gUrl');
+  if (cover.value.trim() || tiktokCoverFor === id) return;
+  tiktokCoverFor = id;
+  try {
+    const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(link)}`);
+    if (!res.ok) throw new Error('oEmbed ' + res.status);
+    const info = await res.json();
+    if (!info.thumbnail_url) throw new Error('brak miniatury');
+    const title = document.getElementById('gTitle');
+    if (!title.value.trim() && info.title) title.value = info.title.slice(0, 80);
+
+    const formData = new FormData();
+    formData.append('file', info.thumbnail_url);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const up = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: formData });
+    const data = await up.json().catch(() => ({}));
+    if (!up.ok || !data.secure_url) throw new Error(data.error?.message || 'Cloudinary');
+    if (parseVideo(document.getElementById('gVideo').value)?.id !== id || cover.value.trim()) return;
+    cover.value = data.secure_url;
+    updateGalleryPreview(data.secure_url);
+    toast('Okładka pobrana z TikToka');
+  } catch (err) {
+    console.warn('Okładka TikTok:', err);
+    tiktokCoverFor = null;
+    toast('Nie udało się pobrać okładki z TikToka, wgraj ją ręcznie przyciskiem „Prześlij plik”', 'error');
+  }
+}
 
 function closeGalleryModal() {
   document.getElementById('galleryModal').classList.remove('open');
@@ -1152,11 +1185,16 @@ document.getElementById('galleryForm').addEventListener('submit', async e => {
   const film  = isFilmCat();
   const video = film ? parseVideo(document.getElementById('gVideo').value) : null;
   if (film && !video) {
-    toast('Wklej poprawny link do filmu (YouTube albo plik wideo)', 'error');
+    const raw = document.getElementById('gVideo').value.trim();
+    toast(window.creatiooVideo?.isTiktokShort(raw)
+      ? 'To skrócony link z TikToka. Otwórz go w przeglądarce i wklej pełny adres (z /video/ i numerem).'
+      : 'Nieobsługiwany link. Wklej link z YouTube, TikToka albo plik .mp4', 'error');
     return;
   }
   if (film && !document.getElementById('gUrl').value.trim() && !video.poster) {
-    toast('Ten link nie ma automatycznej miniatury, dodaj okładkę', 'error');
+    toast(video.kind === 'tiktok'
+      ? 'Filmy z TikToka potrzebują okładki. Wgraj ją przyciskiem „Prześlij plik”.'
+      : 'Ten link nie ma automatycznej miniatury, dodaj okładkę', 'error');
     return;
   }
   const btn = document.getElementById('gallerySaveBtn');

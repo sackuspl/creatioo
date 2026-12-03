@@ -200,7 +200,7 @@
     lbStage.classList.add('is-video');
     lbVideo.hidden = false;
     lbVideo.style.setProperty('--vr', p.vertical ? 9 / 16 : 16 / 9);
-    if (v.kind === 'youtube') {
+    if (v.kind === 'youtube' || v.kind === 'tiktok') {
       lbVideo.innerHTML = `<iframe src="${esc(v.embed)}" title="${esc(p.title || 'Film')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     } else {
       lbVideo.innerHTML = `<video src="${esc(v.src)}" poster="${esc(p.full)}" controls autoplay playsinline preload="metadata"></video>`;

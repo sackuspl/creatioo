@@ -251,6 +251,7 @@
   "Wizytówki i ulotki": "Business cards & flyers",
   "Produkty": "Products",
   "Filmy i shorty": "Videos & Shorts",
+  ", serwis wideo, z którego odtwarzane są niektóre filmy w portfolio. Odtwarzacz TikToka (tiktok.com) ładuje się dopiero po otwarciu filmu.": ", a video service used to play some of the videos in the portfolio. The TikTok player (tiktok.com) loads only after a video is opened.",
   ", serwis wideo, z którego odtwarzane są filmy prezentowane w portfolio. Miniatury filmów ładowane są z i.ytimg.com, a odtwarzacz w trybie rozszerzonej ochrony prywatności (youtube-nocookie.com) ładuje się dopiero po otwarciu filmu.": ", a video service used to play the videos shown in the portfolio. Video thumbnails load from i.ytimg.com, and the player in privacy-enhanced mode (youtube-nocookie.com) loads only after a video is opened.",
   "Wszystkie": "All",
   "Narzędzia": "Tools",
