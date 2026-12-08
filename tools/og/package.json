@@ -8,6 +8,11 @@
     "meta": "node build.mjs --meta"
   },
   "devDependencies": {
-    "playwright": "^1.49.0"
+    "@fontsource-variable/bricolage-grotesque": "^5.2.8",
+    "geist": "^1.4.2",
+    "gifenc": "^1.0.3",
+    "gifsicle": "^7.0.1",
+    "playwright": "^1.49.0",
+    "pngjs": "^7.0.0"
   }
 }

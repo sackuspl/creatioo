@@ -1,53 +1,141 @@
 <!DOCTYPE html>
-<html lang="{{LANG}}" data-theme="{{THEME}}">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<title>creatioo | {{LABEL}}</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Geist:wght@400;500&family=Geist+Mono:wght@500&display=block">
+<title>creatioo og</title>
 <style>
-/* Same tokens and type as the site (css/home.css) */
-:root{--bg:#f3f1ec;--ink:#131312;--mut:#57554f;--line:rgba(19,19,18,.12);--dot:rgba(19,19,18,.16);--brand:#7440d6}
-[data-theme=dark]{--bg:#0e0e0d;--ink:#f2f0eb;--mut:#a3a199;--line:rgba(242,240,235,.12);--dot:rgba(242,240,235,.14);--brand:#a06cf8}
+/* Fonts come from npm packages, so the build works offline after npm install */
+@font-face{font-family:Brico;font-weight:200 800;src:url(node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-opsz-normal.woff2)}
+@font-face{font-family:Brico;font-weight:200 800;src:url(node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
+@font-face{font-family:Geist;font-weight:400;src:url(node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2)}
+@font-face{font-family:Geist;font-weight:500;src:url(node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2)}
+@font-face{font-family:GMono;font-weight:500;src:url(node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.woff2)}
+/* Same tokens as the site (dark theme) */
+:root{--bg:#0e0e0d;--ink:#f2f0eb;--mut:#a3a199;--line:rgba(242,240,235,.14);--dot:rgba(242,240,235,.13);--brand:#a06cf8}
 *{box-sizing:border-box;margin:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:var(--bg);color:var(--ink)}
 body{font:400 20px/1.5 Geist,sans-serif;-webkit-font-smoothing:antialiased}
-.card{position:relative;width:1200px;height:630px;padding:52px 64px 44px;display:flex;flex-direction:column}
-.head,.tail{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:32px}
-.logo{display:block;height:34px;width:auto}
-.mono{font:500 15px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.content{position:relative;flex:1;display:flex;align-items:flex-end;padding-bottom:44px}
+.card{position:relative;width:1200px;height:630px;padding:56px 72px 48px;display:flex;flex-direction:column}
+.head,.tail{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.logo{display:block;height:36px;width:auto}
+.content{position:relative;flex:1;display:flex;align-items:flex-end;padding-bottom:40px}
 .copy{position:relative;z-index:2}
-h1{font:600 116px/.88 "Bricolage Grotesque",sans-serif;letter-spacing:-.055em;margin-left:-.04em}
-h1 span{display:block;white-space:nowrap;padding-bottom:.04em}
+h1{font:600 122px/.9 Brico,sans-serif;font-variation-settings:'opsz' 96;letter-spacing:-.055em;margin-left:-.04em}
+h1 .row{display:block;white-space:nowrap;height:1em;overflow:hidden;position:relative}
+h1 .w{display:inline-block}
 h1 .accent{color:var(--brand)}
-.subtitle{margin-top:26px;font-size:25px;line-height:1.35;color:var(--mut)}
-.tail{padding-top:22px;border-top:1px solid var(--line);font-size:18px;color:var(--mut)}
-.domain{font:500 16px/1 "Geist Mono",monospace;letter-spacing:.02em;color:var(--ink)}
-
-/* Visuals on the right */
-.visual{position:absolute;z-index:1}
-.dots{position:absolute;z-index:0;inset:0 -64px 0 auto;width:620px;background:radial-gradient(circle,var(--dot) 1.3px,transparent 1.8px) 0 0/26px 26px;-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
-.mark{fill:var(--brand);overflow:visible}
-.home-card .visual{right:-118px;top:-10px;width:560px}
-.home-card .mark{display:block;width:100%;height:auto}
-.gallery-card .visual{right:0;top:0;bottom:44px;width:416px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
-.gallery-card .visual img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:14px}
-.document-card .visual{right:-4px;top:58px;width:270px}
-.document-card .mark{display:block;width:100%;height:auto}
-.error-card .visual{right:-6px;bottom:118px;display:flex;align-items:baseline;font:600 236px/.8 "Bricolage Grotesque",sans-serif;letter-spacing:-.06em}
-.error-card .visual .mark{flex:none;height:.662em;width:auto;margin-inline:.03em .07em}
+.slot{position:relative;display:block;width:1060px;height:1.08em;overflow:hidden;white-space:nowrap}
+.slot .w{position:absolute;left:0;top:0}
+.subtitle{margin-top:24px;font-size:26px;line-height:1.35;color:var(--mut)}
+.tail{padding-top:20px;font-size:19px;color:var(--mut)}
+.domain{font:500 17px/1 GMono,monospace;letter-spacing:.02em;color:var(--ink)}
+.bars{position:absolute;left:0;right:0;top:0;display:flex;gap:8px}
+.bars i{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden;position:relative}
+.bars i b{position:absolute;inset:0;background:var(--brand);transform-origin:left;transform:scaleX(0)}
+.rule{position:absolute;left:0;right:0;top:0;height:1px;background:var(--line)}
+.dots{position:absolute;z-index:0;right:-40px;top:-60px;width:620px;height:520px;background:radial-gradient(circle,var(--dot) 1.3px,transparent 1.8px) 0 0/26px 26px;-webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent);mask-image:radial-gradient(closest-side,#000 25%,transparent)}
+/* Visual in the top right corner, always fully inside the frame */
+.mark{position:absolute;z-index:1;right:72px;top:60px;fill:var(--brand);overflow:visible}
+.mark.oo{width:430px}
+.mark.o{width:214px}
+.digits{position:absolute;z-index:1;right:72px;top:46px;display:flex;align-items:center;gap:14px;font:600 262px/.8 Brico,sans-serif;font-variation-settings:'opsz' 96;letter-spacing:-.06em;color:var(--ink)}
+.digits svg{height:200px;width:auto;fill:var(--brand);overflow:visible}
+.gal{position:absolute;z-index:1;right:0;top:-44px;width:500px;height:404px;border-radius:18px;overflow:hidden;background:#1a1a19}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;left:16px;bottom:16px;z-index:2;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(14,14,13,.86);font:500 17px/1 Geist,sans-serif;color:var(--ink);white-space:nowrap}
+.chip .k{color:var(--mut);font-weight:400}
 </style>
 </head>
 <body>
-<article class="card {{LAYOUT}}-card">
-  <header class="head"><img class="logo" src="../../assets/images/{{LOGO}}" alt="creatioo"><span class="mono">{{LABEL}}</span></header>
-  <main class="content">
-    {{VISUAL}}
-    <div class="copy"><h1>{{HEADLINE}}</h1><p class="subtitle">{{SUBTITLE}}</p></div>
-  </main>
-  <footer class="tail"><span>{{FOOTER}}</span><span class="domain">creatioo.pl{{DOMAIN_SUFFIX}}</span></footer>
-</article>
+<article class="card" id="card"></article>
+<script>
+// Everything about the card comes from config.json through build.mjs
+const OG = {{DATA}};
+const O_PATH = 'M0 0H165A145 145 0 1 1 24.3 110H84.3A88 88 0 1 0 165 57H25Z';
+const OO_PATH = O_PATH + 'M312 0H477A145 145 0 1 1 336.3 110H396.3A88 88 0 1 0 477 57H337Z';
+const FPS = 25;
+const card = document.getElementById('card');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const t = OG.text, a = OG.anim;
+
+function visual() {
+  if (OG.layout === 'home') return `<div class="dots"></div><svg class="mark oo" viewBox="0 0 622 290"><path d="${OO_PATH}"/></svg>`;
+  if (OG.layout === 'document') return `<div class="dots"></div><svg class="mark o" viewBox="0 0 310 290"><path d="${O_PATH}"/></svg>`;
+  if (OG.layout === 'error') return `<div class="dots"></div><div class="digits"><span>4</span><svg viewBox="0 0 310 290"><path d="${O_PATH}"/></svg><span>4</span></div>`;
+  return '';
+}
+
+// Steps: how many dashes in the progress line under the copy
+const steps = OG.layout === 'gallery' ? OG.projects.length : (t.rotate ? t.rotate.length : 0);
+const footer = `<footer class="tail">${steps > 1 ? `<div class="bars">${'<i><b></b></i>'.repeat(steps)}</div>` : '<div class="rule"></div>'}<span>${esc(t.footer)}</span><span class="domain">creatioo.pl</span></footer>`;
+
+let firstLine, secondLine;
+if (t.rotate) {
+  firstLine = `<span class="row"><span class="w">${esc(t.headline[0])}<span id="comma">${esc(t.comma || '')}</span></span></span>`;
+  secondLine = `<span class="slot accent">${t.rotate.map(w => `<span class="w">${esc(w)}</span>`).join('')}</span>`;
+} else {
+  firstLine = `<span class="row"><span class="w">${esc(t.headline[0])}</span></span>`;
+  secondLine = `<span class="row accent"><span class="w">${esc(t.headline[1])}</span></span>`;
+}
+const gallery = OG.layout === 'gallery'
+  ? `<div class="gal">${OG.projects.map(p => `<img src="${p.src}" alt="">`).join('')}<div class="chip" id="chip"></div></div>` : '';
+
+card.innerHTML = `${visual()}<header class="head"><img class="logo" src="${OG.logo}" alt="creatioo"></header>
+<main class="content">${gallery}<div class="copy"><h1>${firstLine}${secondLine}</h1><p class="subtitle">${esc(t.subtitle)}</p></div></main>${footer}`;
+
+const bars = [...document.querySelectorAll('.bars b')];
+const setBars = (cur, nxt, p) => {
+  bars.forEach((b, k) => b.style.transform = `scaleX(${k <= cur ? 1 : 0})`);
+  if (p <= 0) return;
+  if (nxt === 0) bars.forEach(b => b.style.transform = 'scaleX(1)'); // full until the loop restarts
+  else bars[nxt].style.transform = `scaleX(${p})`;
+};
+
+// Timeline: one long frame per hold, FPS frames per transition
+const FRAMES = [];
+let render = () => {};
+if (steps > 1) {
+  const seg = []; let time = 0;
+  for (let i = 0; i < steps; i++) { const hold = i ? a.hold : a.firstHold; seg.push({ i, start: time, hold }); time += hold + a.transition; }
+  for (const s of seg) {
+    FRAMES.push({ t: s.start, d: s.hold });
+    const n = Math.round(a.transition * FPS);
+    for (let k = 1; k < n; k++) FRAMES.push({ t: s.start + s.hold + k / FPS, d: 1 / FPS });
+  }
+  const at = time => {
+    const s = seg.findLast(x => x.start <= time) || seg[0];
+    return { cur: s.i, nxt: (s.i + 1) % steps, p: ease((time - s.start - s.hold) / a.transition) };
+  };
+  if (t.rotate) {
+    const words = [...document.querySelectorAll('.slot .w')], comma = document.getElementById('comma');
+    render = time => {
+      const { cur, nxt, p } = at(time);
+      words.forEach(w => w.style.transform = 'translateY(130%)');
+      words[cur].style.transform = `translateY(${-130 * p}%)`;
+      words[nxt].style.transform = `translateY(${130 * (1 - p)}%)`;
+      comma.style.opacity = cur === 0 ? 1 - p : (nxt === 0 ? p : 0); // the comma belongs to the first phrase only
+      setBars(cur, nxt, p);
+    };
+  } else {
+    const imgs = [...document.querySelectorAll('.gal img')], chip = document.getElementById('chip');
+    render = time => {
+      const { cur, nxt, p } = at(time);
+      imgs.forEach(e => { e.style.transform = 'translateY(100%)'; e.style.zIndex = 0; });
+      imgs[cur].style.transform = `translateY(${-30 * p}%) scale(${1 - .04 * p})`;
+      imgs[nxt].style.transform = `translateY(${100 * (1 - p)}%)`; imgs[nxt].style.zIndex = 1;
+      const shown = OG.projects[p < .5 ? cur : nxt];
+      chip.innerHTML = `<span>${esc(shown.name)}</span><span class="k">${esc(shown.kind)}</span>`;
+      chip.style.opacity = p > 0 ? Math.abs(1 - 2 * p) : 1;
+      setBars(cur, nxt, p);
+    };
+  }
+} else {
+  FRAMES.push({ t: 0, d: 1 });
+}
+window.OG_FRAMES = FRAMES;
+window.OG_RENDER = f => render(f.t);
+</script>
 </body>
 </html>

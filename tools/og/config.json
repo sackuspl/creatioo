@@ -1,7 +1,6 @@
 {
   "site": "https://creatioo.pl",
   "brand": "creatioo",
-  "theme": "dark",
   "pages": {
     "home": {
       "file": "index.html",
@@ -11,69 +10,133 @@
         "title": "creatioo | Logotypy, branding i grafiki dla marek",
         "description": "Logotypy, identyfikacja wizualna, grafiki do social mediów i materiały do druku. Design dla marek, twórców gier i społeczności.",
         "ogTitle": "creatioo | Tworzymy, by wyróżniać",
-        "label": "",
         "headline": [
-          "Tworzymy,",
+          "Tworzymy",
           "by wyróżniać."
         ],
-        "accentLine": 1,
         "subtitle": "Logotypy, branding i grafika.",
         "footer": "Od pomysłu do gotowego projektu.",
-        "alt": "Logo creatioo, hasło Tworzymy, by wyróżniać, oraz duży fioletowy znak oo na ciemnym tle."
+        "alt": "Logo creatioo, hasło Tworzymy, by wyróżniać, oraz fioletowy znak oo na ciemnym tle.",
+        "comma": ",",
+        "rotate": [
+          "by wyróżniać.",
+          "logotypy.",
+          "branding.",
+          "grafiki.",
+          "dla twórców gier."
+        ]
       },
       "en": {
         "title": "creatioo | Logos, branding and graphic design",
         "description": "Logos, visual identities, social media graphics and print design. Design for brands, game developers and communities.",
         "ogTitle": "creatioo | We create to stand out",
-        "label": "",
         "headline": [
           "We create",
           "to stand out."
         ],
-        "accentLine": 1,
         "subtitle": "Logos, branding and graphic design.",
         "footer": "From the first idea to the final design.",
-        "alt": "creatioo logo, the words We create to stand out, and a large purple oo mark on a dark background."
+        "alt": "creatioo logo, the words We create to stand out, and a purple oo mark on a dark background.",
+        "comma": "",
+        "rotate": [
+          "to stand out.",
+          "logos.",
+          "brands.",
+          "graphics.",
+          "for game devs."
+        ]
       }
     },
     "gallery": {
       "file": "gallery/index.html",
       "path": "gallery/",
       "layout": "gallery",
-      "images": [
-        "repsly.webp",
-        "vibe.webp",
-        "mallow.webp",
-        "klima.webp"
-      ],
       "pl": {
         "title": "Galeria prac | creatioo",
         "description": "Zobacz wybrane realizacje creatioo: logotypy, branding, grafiki dla społeczności, opakowania oraz materiały do druku.",
         "ogTitle": "Galeria prac | creatioo",
-        "label": "Portfolio",
         "headline": [
           "Wykonane",
           "projekty."
         ],
-        "accentLine": 1,
         "subtitle": "Logotypy. Branding. Grafika.",
         "footer": "Pomysły, które nabrały kształtu.",
-        "alt": "Logo creatioo i napis Wykonane projekty obok czterech prac: bluzy Repsly, logotypu Vibe Roleplay, opakowań Mallow i wizytówek Klima."
+        "alt": "Logo creatioo i napis Wykonane projekty obok zdjęcia pracy z portfolio: logotypu Nexsite na szyldzie."
       },
       "en": {
         "title": "Portfolio | creatioo",
         "description": "Explore selected creatioo projects: logos, branding, community graphics, packaging and print design.",
         "ogTitle": "Portfolio | creatioo",
-        "label": "Portfolio",
         "headline": [
           "Selected",
           "work."
         ],
-        "accentLine": 1,
         "subtitle": "Logos. Branding. Graphic design.",
         "footer": "Ideas brought to life through design.",
-        "alt": "creatioo logo and the words Selected work beside four projects: a Repsly hoodie, the Vibe Roleplay logo, Mallow packaging and Klima business cards."
-      }
+        "alt": "creatioo logo and the words Selected work next to a portfolio photo: the Nexsite logo on a sign."
+      },
+      "animation": {
+        "firstHold": 2.4,
+        "hold": 1.6,
+        "transition": 0.36
+      },
+      "projects": [
+        {
+          "image": "nexsite.webp",
+          "name": {
+            "pl": "Nexsite",
+            "en": "Nexsite"
+          },
+          "kind": {
+            "pl": "Logotyp",
+            "en": "Logo"
+          }
+        },
+        {
+          "image": "nexus-konwoj.webp",
+          "name": {
+            "pl": "Nexus Roleplay",
+            "en": "Nexus Roleplay"
+          },
+          "kind": {
+            "pl": "Baner",
+            "en": "Banner"
+          }
+        },
+        {
+          "image": "efekt-plot.webp",
+          "name": {
+            "pl": "Efekt WOW",
+            "en": "Efekt WOW"
+          },
+          "kind": {
+            "pl": "Logo i baner",
+            "en": "Logo and banner"
+          }
+        },
+        {
+          "image": "repsly.webp",
+          "name": {
+            "pl": "Repsly",
+            "en": "Repsly"
+          },
+          "kind": {
+            "pl": "Odzież",
+            "en": "Apparel"
+          }
+        },
+        {
+          "image": "klima.webp",
+          "name": {
+            "pl": "Firma klimatyzacyjna",
+            "en": "HVAC company"
+          },
+          "kind": {
+            "pl": "Wizytówka",
+            "en": "Business card"
+          }
+        }
+      ]
     },
     "privacy": {
       "file": "privacy-policy/index.html",
@@ -83,29 +146,25 @@
         "title": "Polityka prywatności | creatioo",
         "description": "Informacje o danych z formularza kontaktowego i opinii, ustawieniach przeglądarki, usługach zewnętrznych oraz prawach użytkownika.",
         "ogTitle": "Polityka prywatności | creatioo",
-        "label": "Dokumenty",
         "headline": [
           "Polityka",
           "prywatności."
         ],
-        "accentLine": 1,
         "subtitle": "Informacje o Twoich danych.",
         "footer": "Formularze, przechowywanie danych i Twoje prawa.",
-        "alt": "Logo creatioo i napis Polityka prywatności na ciemnym tle, z dużą fioletową literą o ze znaku marki."
+        "alt": "Logo creatioo i napis Polityka prywatności na ciemnym tle, z fioletową literą o ze znaku marki."
       },
       "en": {
         "title": "Privacy policy | creatioo",
         "description": "Information about contact and review form data, browser settings, third-party services and your rights.",
         "ogTitle": "Privacy policy | creatioo",
-        "label": "Documents",
         "headline": [
           "Privacy",
           "policy."
         ],
-        "accentLine": 1,
         "subtitle": "How your data is handled.",
         "footer": "Forms, data retention and your rights.",
-        "alt": "creatioo logo and the words Privacy policy on a dark background, with a large purple o from the brand mark."
+        "alt": "creatioo logo and the words Privacy policy on a dark background, with a purple o from the brand mark."
       }
     },
     "404": {
@@ -117,31 +176,45 @@
         "title": "Nie znaleziono strony | creatioo",
         "description": "Ten adres nie prowadzi do strony. Wróć na creatioo.pl i zobacz portfolio lub porozmawiajmy o Twoim projekcie.",
         "ogTitle": "Nie znaleziono strony | creatioo",
-        "label": "Błąd 404",
         "headline": [
-          "Tej strony",
-          "tu nie ma."
+          "Ta strona",
+          "nie istnieje."
         ],
-        "accentLine": 1,
         "subtitle": "Dobre projekty są pod innym adresem.",
         "footer": "Wróć na creatioo.pl.",
-        "alt": "Logo creatioo, napis Tej strony tu nie ma oraz duży numer 404 z fioletowym o na ciemnym tle."
+        "alt": "Logo creatioo, napis Ta strona nie istnieje oraz duży numer 404 z fioletowym o na ciemnym tle.",
+        "comma": "",
+        "rotate": [
+          "nie istnieje.",
+          "się zgubiła.",
+          "gdzieś zniknęła."
+        ]
       },
       "en": {
         "title": "Page not found | creatioo",
         "description": "This address doesn't lead to a page. Head back to creatioo.pl to explore the portfolio or discuss your project.",
         "ogTitle": "Page not found | creatioo",
-        "label": "Error 404",
         "headline": [
           "This page",
           "isn't here."
         ],
-        "accentLine": 1,
         "subtitle": "The good stuff is at another address.",
         "footer": "Head back to creatioo.pl.",
-        "alt": "creatioo logo, the words This page isn't here, and a large 404 with a purple o on a dark background."
+        "alt": "creatioo logo, the words This page isn't here, and a large 404 with a purple o on a dark background.",
+        "comma": "",
+        "rotate": [
+          "isn't here.",
+          "got lost.",
+          "went missing."
+        ]
       }
     }
   },
-  "imageVersion": 2
+  "animation": {
+    "firstHold": 2.6,
+    "hold": 1.5,
+    "transition": 0.56
+  },
+  "gifTag": "twitter",
+  "imageVersion": 3
 }

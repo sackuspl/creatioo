@@ -1,8 +1,10 @@
 // Builds the social preview images and the matching head tags for creatioo.pl.
-// Usage: node build.mjs [--images] [--meta] [--lang pl|en|all] [--theme light|dark] [--page home]
+// Every page gets a still JPG (first frame) and, when the card has changing text or photos, an animated GIF.
+// Usage: node build.mjs [--images] [--meta] [--lang pl|en|all] [--page home]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -12,7 +14,6 @@ const flag = name => args.includes(`--${name}`);
 const option = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
 
 const onlyPage = option('page', '');
-const theme = option('theme', config.theme || 'light');
 const langOption = option('lang', 'all');
 const languages = langOption === 'all' ? ['pl', 'en'] : [langOption];
 const doImages = flag('images') || !flag('meta');
@@ -21,31 +22,60 @@ const outDir = path.join(root, 'assets', 'images', 'og');
 const pageKeys = Object.keys(config.pages).filter(key => !onlyPage || key === onlyPage);
 
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const imageName = (key, lang) => `og-${key}${lang === 'en' ? '-en' : ''}.png`;
-const imageUrl = (key, lang) => `${config.site}/assets/images/og/${imageName(key, lang)}?v=${config.imageVersion}`;
+const baseName = (key, lang) => `og-${key}${lang === 'en' ? '-en' : ''}`;
+const imageName = (key, lang, ext) => `${baseName(key, lang)}.${ext}`;
+const imageUrl = (key, lang, ext) => `${config.site}/assets/images/og/${imageName(key, lang, ext)}?v=${config.imageVersion}`;
 const pageUrl = (page, lang) => `${config.site}/${lang === 'en' && page.layout !== 'error' ? 'en/' : ''}${page.path}`;
-
-// The "oo" of the logo and a single "o", the same outlines the site uses (index.html #mark-oo, 404.html)
-const MARK_OO = '<svg class="mark" viewBox="0 0 622 290"><path d="M0 0H165A145 145 0 1 1 24.3 110H84.3A88 88 0 1 0 165 57H25ZM312 0H477A145 145 0 1 1 336.3 110H396.3A88 88 0 1 0 477 57H337Z"/></svg>';
-const MARK_O = '<svg class="mark" viewBox="0 0 310 290"><path d="M0 0H165A145 145 0 1 1 24.3 110H84.3A88 88 0 1 0 165 57H25Z"/></svg>';
-
-function visualFor(page) {
-  const img = name => `../../assets/images/featured/${name}`;
-  if (page.layout === 'home') return `<div class="dots"></div><div class="visual">${MARK_OO}</div>`;
-  if (page.layout === 'gallery') return `<div class="visual">${page.images.map(name => `<img src="${img(name)}" alt="">`).join('')}</div>`;
-  if (page.layout === 'document') return `<div class="dots"></div><div class="visual">${MARK_O}</div>`;
-  return `<div class="visual"><span>4</span>${MARK_O}<span>4</span></div>`;
-}
+// A page is animated when its text rotates or it shows several projects
+const isAnimated = page => page.layout === 'gallery' || Boolean(page.pl.rotate);
 
 export function htmlFor(page, text, lang) {
-  const headline = text.headline.map((line, i) => `<span${i === text.accentLine ? ' class="accent"' : ''}>${esc(line)}</span>`).join('');
-  const template = fs.readFileSync(path.join(here, 'template.html'), 'utf8');
-  const values = {
-    LANG: lang, THEME: theme, LABEL: esc(text.label), HEADLINE: headline, SUBTITLE: esc(text.subtitle),
-    FOOTER: esc(text.footer), LAYOUT: page.layout, VISUAL: visualFor(page), LOGO: theme === 'dark' ? 'logo2.png' : 'logo.png',
-    DOMAIN_SUFFIX: page.path && page.layout !== 'error' ? `/${page.path.replace(/\/$/, '')}` : ''
+  const data = {
+    layout: page.layout,
+    text,
+    anim: { ...config.animation, ...(page.animation || {}) },
+    logo: '../../assets/images/logo2.png',
+    projects: (page.projects || []).map(p => ({ src: `../../assets/images/featured/${p.image}`, name: p.name[lang], kind: p.kind[lang] }))
   };
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
+  const template = fs.readFileSync(path.join(here, 'template.html'), 'utf8');
+  return template.replace('{{LANG}}', lang).replace('{{DATA}}', JSON.stringify(data).replace(/</g, '\\u003c'));
+}
+
+// Turns the screenshots into one GIF: a shared palette for text cards keeps the still parts identical between
+// frames (small files), photos get a palette per frame so they keep their colours.
+async function writeGif(frames, target, photos) {
+  const gifenc = await import('gifenc');
+  const { GIFEncoder, quantize, applyPalette } = gifenc.default || gifenc;
+  const { PNG } = await import('pngjs');
+  const decoded = frames.map(f => ({ rgba: PNG.sync.read(f.png).data, d: f.d }));
+  const merged = [];
+  for (const f of decoded) {
+    const last = merged[merged.length - 1];
+    if (last && Buffer.compare(last.rgba, f.rgba) === 0) last.d += f.d; else merged.push({ ...f });
+  }
+  let shared = null;
+  if (!photos) {
+    const sample = merged.filter((_, i) => i % 3 === 0);
+    const all = new Uint8Array(sample.reduce((n, f) => n + f.rgba.length, 0));
+    let offset = 0; for (const f of sample) { all.set(f.rgba, offset); offset += f.rgba.length; }
+    shared = quantize(all, 256, { format: 'rgb565' });
+  }
+  const gif = GIFEncoder();
+  merged.forEach((f, i) => {
+    const palette = shared || quantize(f.rgba, 256, { format: 'rgb565' });
+    gif.writeFrame(applyPalette(f.rgba, palette, 'rgb565'), 1200, 630, {
+      palette: shared && i > 0 ? undefined : palette, first: i === 0, repeat: 0, delay: Math.max(20, Math.round(f.d * 100) * 10)
+    });
+  });
+  gif.finish();
+  fs.writeFileSync(target, gif.bytes());
+  // Optional size optimisation; the GIF is already valid without it
+  try {
+    const { default: gifsicle } = await import('gifsicle');
+    execFileSync(gifsicle, ['-O3', ...(photos ? ['--lossy=80'] : []), target, '-o', target]);
+  } catch (error) {
+    console.warn(`  gifsicle skipped (${error.message.split('\n')[0]}), the GIF is bigger but works`);
+  }
 }
 
 async function renderImages() {
@@ -62,18 +92,40 @@ async function renderImages() {
       await page.goto(pathToFileURL(file).href, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => [...document.images].every(image => image.complete && image.naturalWidth > 0));
-      const target = path.join(outDir, imageName(key, lang));
-      await page.screenshot({ path: target, type: 'png', clip: { x: 0, y: 0, width: 1200, height: 630 } });
+      const timeline = await page.evaluate(() => window.OG_FRAMES);
+      const frames = [];
+      for (const frame of timeline) {
+        await page.evaluate(f => window.OG_RENDER(f), frame);
+        frames.push({ png: await page.screenshot({ type: 'png' }), d: frame.d });
+        if (frames.length === 1) {
+          // The first frame doubles as the still image for platforms that don't animate (WhatsApp, Facebook, LinkedIn)
+          const still = path.join(outDir, imageName(key, lang, 'jpg'));
+          await page.screenshot({ path: still, type: 'jpeg', quality: 90 });
+          console.log(`image ${path.relative(root, still)} ${(fs.statSync(still).size / 1024).toFixed(0)} KB`);
+        }
+        if (!isAnimated(definition)) break;
+      }
+      if (isAnimated(definition)) {
+        const target = path.join(outDir, imageName(key, lang, 'gif'));
+        await writeGif(frames, target, definition.layout === 'gallery');
+        console.log(`image ${path.relative(root, target)} ${(fs.statSync(target).size / 1024).toFixed(0)} KB, ${frames.length} frames`);
+      }
       fs.rmSync(file, { force: true });
-      console.log(`image ${path.relative(root, target)} ${(fs.statSync(target).size / 1024).toFixed(0)} KB`);
     }
   }
   await browser.close();
 }
 
+// og:image gets the still JPG, which every platform reads, WhatsApp included (it skips GIFs and big files).
+// The animated GIF goes in the tag chosen by gifTag in config.json: "twitter" (default) or "og".
 function socialBlock(page, key, lang, text, alternate) {
   const locale = lang === 'en' ? 'en_US' : 'pl_PL';
   const other = lang === 'en' ? 'pl_PL' : 'en_US';
+  const animated = isAnimated(page);
+  const still = imageUrl(key, lang, 'jpg');
+  const moving = animated ? imageUrl(key, lang, 'gif') : still;
+  const ogImage = animated && config.gifTag === 'og' ? moving : still;
+  const twitterImage = animated && config.gifTag !== 'og' ? moving : still;
   const lines = [
     '<!-- og:start -->',
     `<meta property="og:site_name" content="${esc(config.brand)}">`,
@@ -83,15 +135,15 @@ function socialBlock(page, key, lang, text, alternate) {
     `<meta property="og:url" content="${pageUrl(page, lang)}">`,
     `<meta property="og:title" content="${esc(text.ogTitle)}"${alternate ? ` data-en="${esc(alternate.ogTitle)}"` : ''}>`,
     `<meta property="og:description" content="${esc(text.description)}"${alternate ? ` data-en="${esc(alternate.description)}"` : ''}>`,
-    `<meta property="og:image" content="${imageUrl(key, lang)}">`,
-    '<meta property="og:image:type" content="image/png">',
+    `<meta property="og:image" content="${ogImage}">`,
+    `<meta property="og:image:type" content="${ogImage.includes('.gif') ? 'image/gif' : 'image/jpeg'}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     `<meta property="og:image:alt" content="${esc(text.alt)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(text.ogTitle)}">`,
     `<meta name="twitter:description" content="${esc(text.description)}">`,
-    `<meta name="twitter:image" content="${imageUrl(key, lang)}">`,
+    `<meta name="twitter:image" content="${twitterImage}">`,
     `<meta name="twitter:image:alt" content="${esc(text.alt)}">`,
     '<!-- og:end -->'
   ];
@@ -149,7 +201,7 @@ ${socialBlock(page, key, 'en', text, null)}
   }
 }
 
-export { config, pageKeys, imageName };
+export { config, pageKeys, imageName, isAnimated };
 
 // Run only when called as a script, so other tools can import htmlFor
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
