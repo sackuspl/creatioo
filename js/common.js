@@ -25,21 +25,17 @@
     });
   }
 
-  /* Header: glass once the page moves, hides on the way down, returns on the way up */
+  /* Header: always on screen. Its glass thickens in step with the first 160px of scrolling (--bar, 0 to 1),
+     so it never pops in, slides away or comes back. */
   const top = $('#top');
   if (top) {
-    let lastY = scrollY, queued = false;
+    let queued = false, last = -1;
     const onScroll = () => {
       queued = false;
-      const y = scrollY;
-      top.classList.toggle('is-scrolled', y > 24);
-      const down = y > lastY + 4, up = y < lastY - 4;
-      if (down && y > innerHeight * .6 && !document.body.classList.contains('menu-open')) top.classList.add('is-hidden');
-      else if (up || y < 80) top.classList.remove('is-hidden');
-      if (down || up) lastY = y;
+      const bar = Math.round(Math.min(1, Math.max(0, scrollY / 160)) * 100) / 100;
+      if (bar !== last) { top.style.setProperty('--bar', bar); last = bar; }
     };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    top.addEventListener('focusin', () => top.classList.remove('is-hidden'));
     onScroll();
   }
 
@@ -170,16 +166,85 @@
     sync();
   });
 
+  /* Navigation. Wide screens: one pill slides to the hovered (or keyboard-focused) link and rests on the current
+     page or section; with neither it fades out. It is clipped rather than resized, so its rounded ends never stretch. */
+  const nav = $('#links');
+  const wide = matchMedia('(min-width: 1101px)');
+  if (nav) {
+    const items = $$('#links > a');
+    const pill = document.createElement('span');
+    pill.className = 'links-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.prepend(pill);
+    let hovered = null, shown = null;
+    const current = () => items.find(a => a.matches('[aria-current=true],[aria-current=page]'));
+    const place = (jump = false) => {
+      const target = wide.matches ? (hovered || current()) : null;
+      if (!target || !target.offsetWidth) { pill.classList.remove('is-on'); shown = null; return; }
+      const left = target.offsetLeft - pill.offsetLeft;
+      const right = pill.offsetWidth - left - target.offsetWidth;
+      const clip = `inset(0 ${right}px 0 ${left}px round 999px)`;
+      if (jump || !shown) {
+        // appearing from nothing: take the spot at once and only fade in, never fly in from the last spot
+        pill.style.transition = 'none';
+        pill.style.clipPath = clip;
+        pill.getBoundingClientRect();
+        pill.style.transition = '';
+      } else pill.style.clipPath = clip;
+      pill.classList.add('is-on');
+      shown = target;
+    };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    nav.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse' || !fine.matches) return;
+      const a = e.target.closest('a');
+      if (items.includes(a) && a !== hovered) { hovered = a; place(); }
+    });
+    nav.addEventListener('pointerleave', () => { if (hovered) { hovered = null; place(); } });
+    nav.addEventListener('focusin', e => {
+      if (items.includes(e.target) && e.target.matches(':focus-visible')) { hovered = e.target; place(); }
+    });
+    nav.addEventListener('focusout', e => {
+      if (!nav.contains(e.relatedTarget) && hovered) { hovered = null; place(); }
+    });
+    // the homepage marks the section in view (js/home.js); the pill follows it
+    new MutationObserver(() => place()).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    // link widths change with the language, the window and the web fonts
+    const jump = () => place(true);
+    addEventListener('resize', jump);
+    addEventListener('languagechange', jump);
+    wide.addEventListener('change', jump);
+    document.fonts?.ready.then(jump);
+    place(true);
+  }
+
+  /* Mobile menu: the page behind it is inert while it is open, so Tab and screen readers stay inside the header */
   const burger = $('#burger');
-  const setMenu = open => {
-    document.body.classList.toggle('menu-open', open);
-    if (burger) burger.setAttribute('aria-expanded', String(open));
-  };
-  if (burger) {
-    burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
-    $$('#links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-    addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-    matchMedia('(min-width: 1101px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+  if (burger && nav) {
+    let inerted = [];
+    const isOpen = () => document.body.classList.contains('menu-open');
+    const setMenu = (open, { refocus = false } = {}) => {
+      if (open === isOpen()) return;
+      document.body.classList.toggle('menu-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      nav.toggleAttribute('data-lenis-prevent', open); // a long menu still scrolls under smooth scrolling
+      inerted.forEach(el => { el.inert = false; });
+      inerted = open ? [...document.body.children].filter(el => el !== top && !el.inert && !el.matches('script,dialog')) : [];
+      inerted.forEach(el => { el.inert = true; });
+      if (open) nav.scrollTop = 0;
+      if (refocus) burger.focus({ preventScroll: true });
+    };
+    burger.addEventListener('click', e => {
+      const open = !isOpen();
+      setMenu(open);
+      // opened from the keyboard: start on the first link
+      if (open && e.detail === 0) nav.querySelector('a')?.focus({ preventScroll: true });
+    });
+    $$('a', nav).forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isOpen()) setMenu(false, { refocus: nav.contains(document.activeElement) || document.activeElement === document.body });
+    });
+    wide.addEventListener('change', e => { if (e.matches) setMenu(false); });
   }
 
   // Keep the native details element, then animate its measured height.

@@ -47,7 +47,7 @@ document.addEventListener('click', e => {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/home.css?v=20261211">
 <link rel="stylesheet" href="css/pages.css?v=20261203">
 <script>try{const r=document.documentElement;const q=new URLSearchParams(location.search).get('lang');r.dataset.lang=(q==='en'||q==='pl')?q:(localStorage.getItem('language')==='en'?'en':'pl');r.lang=r.dataset.lang;r.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark'}catch(e){}document.documentElement.classList.add('js','is-ready')</script>
 </head>
@@ -66,12 +66,15 @@ document.addEventListener('click', e => {
       <a href="./#process"><span>Współpraca</span></a>
       <a href="gallery/"><span>Galeria</span></a>
       <a href="./#contact" class="links-cta"><span>Kontakt</span></a>
+      <div class="links-foot"><a href="mailto:creatioopl@gmail.com" translate="no">creatioopl@gmail.com</a><a href="https://discord.com/users/662788934266388510" target="_blank" rel="noopener" translate="no">Discord: sackypl</a></div>
     </nav>
     <div class="acts">
-      <button class="round language-toggle" id="language" type="button" aria-label="Switch to English" title="English" data-no-translate><span class="lang-pl">PL</span><span class="lang-en">EN</span></button>
-      <button class="round" id="theme" type="button" aria-label="Przełącz motyw jasny i ciemny"><span class="ico-theme" aria-hidden="true"></span></button>
-      <a class="btn sm" href="./#contact"><span class="btn-label">Napisz do mnie</span><span class="ar" aria-hidden="true"></span></a>
-      <button class="round burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+      <div class="prefs">
+        <button class="pref pref-lang" id="language" type="button" translate="no" aria-label="Switch to English" title="English" data-no-translate><span class="lang-pl">PL</span><span class="lang-en">EN</span></button>
+        <button class="pref pref-theme" id="theme" type="button" aria-label="Przełącz motyw jasny i ciemny"><svg class="ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.7A5.7 5.7 0 0 1 6.3 2.6a5.7 5.7 0 1 0 7.1 7.1Z"/></svg><svg class="ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.33 3.33l1 1M11.67 11.67l1 1M3.33 12.67l1-1M11.67 4.33l1-1"/></svg></button>
+      </div>
+      <a class="nav-cta" href="./#contact"><span class="nav-cta-label">Napisz do mnie</span><span class="nav-cta-ico" aria-hidden="true"><span class="ar"></span></span></a>
+      <button class="pref burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
     </div>
   </div>
 </header>
@@ -128,7 +131,7 @@ document.addEventListener('click', e => {
 </footer>
 
 <script defer src="js/i18n.js"></script>
-<script defer src="js/common.js"></script>
+<script defer src="js/common.js?v=20261211"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
 <script defer src="js/page.js"></script>
 </body>

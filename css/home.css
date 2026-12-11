@@ -7,6 +7,8 @@
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.2,.75,.15,1);
   --ease-io:cubic-bezier(.65,0,.35,1);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
   --r:14px;
   --fr:clamp(24px,3.6vw,52px);
   --fs-h1:clamp(3.4rem,1.2rem + 9.6vw,11.5rem);
@@ -18,20 +20,30 @@
   --bg:#0e0e0d;--bg-2:#141413;--surf:#1a1a19;--ink:#f2f0eb;--mut:#a3a199;--faint:#807e77;
   --line:rgba(242,240,235,.11);--line-2:rgba(242,240,235,.2);
   --brand:#a06cf8;--on-brand:#0e0e0d;--btn:#f2f0eb;--on-btn:#0e0e0d;
+  /* header bar: a light glass that thickens as the page scrolls (--glass-up). On a near-black page a shadow
+     cannot read, so the bar is defined by its edge alone. */
+  --glass:rgba(20,20,19,.38);--glass-up:rgba(20,20,19,.6);
+  --glass-ring:inset 0 0 0 1px rgba(242,240,235,.09),inset 0 1px 0 rgba(242,240,235,.05);--glass-lift:0 0 #0000;
+  --pill:rgba(242,240,235,.09);--track:rgba(242,240,235,.06);--thumb:rgba(242,240,235,.15);--thumb-lift:0 0 #0000;
   color-scheme:dark;
 }
 [data-theme=light]{
   --bg:#f3f1ec;--bg-2:#ebe8e1;--surf:#fbfaf7;--ink:#131312;--mut:#57554f;--faint:#69665f;
   --line:rgba(19,19,18,.11);--line-2:rgba(19,19,18,.22);
   --brand:#7440d6;--on-brand:#fff;--btn:#131312;--on-btn:#f3f1ec;
+  /* on the light page the scrolled bar is lifted by a soft shadow; its hairline edge fades out as the shadow comes in */
+  --glass:rgba(251,250,247,.42);--glass-up:rgba(251,250,247,.6);
+  --glass-ring:inset 0 1px 0 rgba(255,255,255,.7);--glass-lift:0 14px 34px -18px rgba(19,19,18,.3);
+  --pill:rgba(19,19,18,.07);--track:rgba(19,19,18,.06);--thumb:#fff;--thumb-lift:0 1px 3px rgba(19,19,18,.16);
   color-scheme:light;
 }
 
 /* theme and language switches: one even crossfade (js/common.js, js/i18n.js) */
 .switching *,.switching *::before,.switching *::after{transition:none!important}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-.top-row,main,.foot-in{transition:opacity .2s ease}
-.lang-fade :is(.top-row,main,.foot-in){opacity:0}
+/* the header stays put while the language changes: only its words dip out, so the PL/EN thumb can be seen sliding */
+main,.foot-in,.links>a>span,.nav-cta-label{transition:opacity .2s ease}
+.lang-fade :is(main,.foot-in,.links>a>span,.nav-cta-label,.links-pill){opacity:0}
 
 /* base */
 *,*::before,*::after{box-sizing:border-box}
@@ -88,29 +100,71 @@ section{position:relative;padding-block:clamp(96px,12vw,180px)}
 .round:hover{border-color:var(--ink)}
 .round:active{transform:scale(.94)}
 
-/* header */
-.top{position:fixed;inset:0 0 auto;z-index:50;height:var(--hdr);display:flex;align-items:center;transition:transform .6s var(--ease),background .4s,border-color .4s;border-bottom:1px solid transparent}
-.top.is-scrolled{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-color:var(--line)}
-.top.is-hidden{transform:translateY(-100%)}
-.top-row{display:flex;align-items:center;gap:24px}
-.logo{display:block;flex:none}
+/* header
+   One floating glass bar that never leaves the screen. At the top of the page it is a light veil; over the first
+   stretch of scrolling it thickens in step with the scroll (--bar, 0 to 1, js/common.js), so nothing pops in or out.
+   Wide screens: logo, links with a pill that slides to the hovered link and rests on the current one, then the
+   language and theme controls and the contact button. Up to 1100px the links become a full-screen menu. */
+.top{position:fixed;inset:0 0 auto;z-index:50;height:var(--hdr);display:flex;align-items:center}
+.top-row{position:relative;display:flex;align-items:center;gap:24px}
+.top-row::before,.top-row::after{content:"";position:absolute;z-index:-1;inset:-8px max(-8px,calc(8px - var(--gut))) -8px max(-20px,calc(8px - var(--gut)));border-radius:999px;pointer-events:none}
+.top-row::before{background:var(--glass);box-shadow:var(--glass-ring);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+[data-theme=light] .top-row::before{box-shadow:inset 0 0 0 1px rgba(19,19,18,calc(.08 - .08 * var(--bar,0))),var(--glass-ring)}
+.top-row::after{background:var(--glass-up);box-shadow:var(--glass-lift);opacity:var(--bar,0)}
+.menu-open .top-row::after{opacity:1}
+.top :is(a,button){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top :is(.links>a,.pref,.nav-cta):focus-visible{border-radius:999px;outline-offset:2px}
+.logo{display:block;flex:none;border-radius:8px}
 .logo img{height:24px;width:auto}
 [data-theme=dark] .l-light,[data-theme=light] .l-dark{display:none}
-.links{display:flex;gap:4px;margin-inline:auto}
-.links a{position:relative;padding:10px 14px;font-size:.925rem;color:var(--mut);transition:color .3s;overflow:hidden}
-.links a span{display:inline-block;transition:transform .5s var(--ease)}
-.links a:hover{color:var(--ink)}
-.links a:is([aria-current=true],[aria-current=page]){color:var(--ink)}
-.links a:is([aria-current=true],[aria-current=page])::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand)}
-.links .links-cta{display:none}
+.links-foot{display:none}
+@media (min-width:1101px){
+  .links{position:relative;display:flex;align-items:center;gap:2px;margin-inline:auto}
+  .links>a{position:relative;z-index:1;display:block;padding:8px 16px;border-radius:999px;font-size:.875rem;font-weight:500;line-height:20px;color:var(--mut);white-space:nowrap;transition:color .2s ease}
+  .links>a::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .3s var(--ease-out)}
+  .links>a:is([aria-current=true],[aria-current=page]){color:var(--ink)}
+  .links>a:is([aria-current=true],[aria-current=page])::after{opacity:1;transform:none}
+  .links>.links-cta{display:none}
+  .links-pill{position:absolute;inset:0;border-radius:999px;background:var(--pill);opacity:0;pointer-events:none;transition:clip-path .34s var(--ease-out),opacity .2s ease}
+  .links-pill.is-on{opacity:1}
+}
+@media (min-width:1101px) and (hover:hover) and (pointer:fine){
+  .links>a:hover{color:var(--ink)}
+}
+/* header controls: one height, one radius, no outlines; they sit straight on the glass */
 .acts{display:flex;align-items:center;gap:8px}
-.language-toggle{width:auto;padding:0 12px;gap:6px;display:flex;font:500 .75rem/1 var(--mono);letter-spacing:.05em}
-.language-toggle span{color:var(--faint);transition:color .3s}
+.prefs{display:flex;align-items:center;gap:4px}
+.pref{--h:36px;position:relative;display:grid;place-items:center;height:var(--h);border-radius:999px;color:var(--mut);transition:color .2s ease,background-color .2s ease,transform .16s var(--ease-out)}
+.pref::after{content:"";position:absolute;inset:-2px}
+.pref:active{transform:scale(.95)}
+.pref-theme,.burger{width:var(--h)}
+/* language: a two-way switch, the thumb slides under the active code */
+.pref-lang{--seg:32px;grid-template-columns:repeat(2,var(--seg));padding:3px;background:var(--track);font:500 .6875rem/1 var(--mono);letter-spacing:.06em;isolation:isolate}
+.pref-lang::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:var(--seg);border-radius:999px;background:var(--thumb);box-shadow:var(--thumb-lift);transition:transform .34s var(--ease-out)}
+[data-lang=en] .pref-lang::before{transform:translateX(100%)}
+.pref-lang span{display:grid;place-items:center;height:100%;color:var(--faint);transition:color .2s ease}
 [data-lang=pl] .lang-pl,[data-lang=en] .lang-en{color:var(--ink)}
-.ico-theme{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 0);transition:transform .6s var(--ease)}
-[data-theme=light] .ico-theme{transform:rotate(180deg)}
-.burger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px}
-.burger i{display:block;width:16px;height:1.5px;background:currentColor;transition:transform .45s var(--ease)}
+/* theme: the moon or the sun turns in; it keeps moving even while the page crossfades (.switching) */
+.pref-theme svg{position:absolute;inset:0;margin:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s ease,transform .45s var(--ease-out)}
+@media (prefers-reduced-motion:no-preference){.switching .pref-theme svg{transition:opacity .25s ease,transform .45s var(--ease-out)!important}}
+[data-theme=dark] .ico-sun{opacity:0;transform:rotate(-70deg) scale(.6)}
+[data-theme=light] .ico-moon{opacity:0;transform:rotate(70deg) scale(.6)}
+@media (hover:hover) and (pointer:fine){
+  .pref-theme:hover,.burger:hover{background:var(--pill);color:var(--ink)}
+  [data-lang=pl] .pref-lang:hover .lang-en,[data-lang=en] .pref-lang:hover .lang-pl{color:var(--mut)}
+}
+@media (pointer:coarse){
+  .pref{--h:40px}
+  .pref-lang{--seg:36px}
+}
+/* contact: a compact pill with the arrow in a brand-coloured chip that turns to point ahead on hover */
+.nav-cta{display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 4px 0 18px;border-radius:999px;background:var(--btn);color:var(--on-btn);font-size:.875rem;font-weight:500;white-space:nowrap;transition:transform .16s var(--ease-out)}
+.nav-cta-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--on-brand);transition:transform .4s var(--ease-out)}
+.nav-cta-ico .ar{width:14px;height:14px}
+.nav-cta:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.nav-cta:hover .nav-cta-ico{transform:rotate(45deg)}}
+.burger{display:none;color:var(--ink);flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger i{display:block;width:16px;height:1.5px;background:currentColor;transition:transform .4s var(--ease-out)}
 .menu-open .burger i:first-child{transform:translateY(3.25px) rotate(45deg)}
 .menu-open .burger i:last-child{transform:translateY(-3.25px) rotate(-45deg)}
 
@@ -421,25 +475,38 @@ dialog h2{font-size:2rem}
 
 /* responsive */
 @media (max-width:1100px){
-  .links{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;gap:0;padding:calc(var(--hdr) + 24px) var(--gut) 40px;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
-  .links a{padding:10px 0;font:600 clamp(2.4rem,9vw,3.6rem)/1.05 var(--display);letter-spacing:-.04em;color:var(--ink)}
-  .links a span{transform:translateY(30%);opacity:0;transition:transform .7s var(--ease),opacity .5s}
-  .links .links-cta{display:block}
-  .menu-open .links{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
-  .menu-open .links a span{transform:none;opacity:1}
-  .menu-open .links a:nth-child(2) span{transition-delay:.04s}
-  .menu-open .links a:nth-child(3) span{transition-delay:.08s}
-  .menu-open .links a:nth-child(4) span{transition-delay:.12s}
-  .menu-open .links a:nth-child(5) span{transition-delay:.16s}
-  .menu-open .links a:nth-child(6) span{transition-delay:.2s}
-  .links a:is([aria-current=true],[aria-current=page])::after{display:none}
+  /* the menu: a curtain drops from the header, the links rise in one after another; closing is quicker than opening */
+  .links{position:fixed;inset:0;z-index:-2;display:flex;flex-direction:column;padding:calc(var(--hdr) + clamp(16px,4vh,48px)) var(--gut) max(20px,env(safe-area-inset-bottom,0px));background:var(--bg);counter-reset:nav;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(0 0 100% 0 round 0 0 40px 40px);transition:clip-path .36s var(--ease-io),visibility 0s .36s}
+  .menu-open .links{visibility:visible;clip-path:inset(0 0 0 0 round 0 0 0 0);transition:clip-path .56s var(--ease-drawer)}
+  .links-pill{display:none}
+  .links>a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");counter-increment:nav;display:grid;grid-template-columns:clamp(40px,8vw,64px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(10px,1.8vh,18px) 0;font:600 clamp(1.9rem,1.2rem + 3.6vw,3.1rem)/1.05 var(--display);letter-spacing:-.04em;color:var(--ink);background:linear-gradient(var(--line),var(--line)) 0 100%/0 1px no-repeat;opacity:0;transform:translateY(18px);transition:opacity .16s ease,transform 0s .2s,background-size 0s .2s,color .2s ease}
+  .links>a::before{content:counter(nav,decimal-leading-zero);content:counter(nav,decimal-leading-zero) / "";font:500 .75rem/1 var(--mono);letter-spacing:.06em;color:var(--faint);transition:color .2s ease}
+  .links>a::after{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.3;transition:opacity .2s ease,transform .3s var(--ease-out)}
+  .links>a:is([aria-current=true],[aria-current=page]),.links>a:is([aria-current=true],[aria-current=page])::before{color:var(--brand)}
+  .links>a:active::after{opacity:1;transform:translateX(4px)}
+  .menu-open .links>a{opacity:1;transform:none;background-size:100% 1px;transition:opacity .4s ease var(--d,0s),transform .6s var(--ease-out) var(--d,0s),background-size .8s var(--ease-out) var(--d,0s),color .2s ease}
+  .links>a:nth-of-type(1){--d:.1s}
+  .links>a:nth-of-type(2){--d:.14s}
+  .links>a:nth-of-type(3){--d:.175s}
+  .links>a:nth-of-type(4){--d:.205s}
+  .links>a:nth-of-type(5){--d:.23s}
+  .links>a:nth-of-type(6){--d:.25s}
+  .links-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-top:auto;padding-top:32px;opacity:0;transition:opacity .16s ease}
+  .menu-open .links-foot{opacity:1;transition:opacity .5s ease .32s}
+  .links-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);transition:color .2s ease}
+  .links-foot a:active{color:var(--ink)}
   .burger{display:flex}
   .acts{margin-left:auto}
-  .menu-open .top{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* a transform on any ancestor would trap the fixed menu inside the header row (e.g. the row's entrance animation) */
+  .menu-open :is(.top,.top-row){transform:none;animation:none}
   .about-grid,.process-grid,.contact-grid,.faq-grid{grid-template-columns:1fr}
   .process-head{position:static}
   .foot-grid{grid-template-columns:1fr 1fr}
   .foot-mail{grid-column:1/-1}
+}
+@media (max-width:1100px) and (hover:hover) and (pointer:fine){
+  .links>a:hover::after{opacity:1;transform:translateX(4px)}
+  .links-foot a:hover{color:var(--ink)}
 }
 @media (max-width:900px){
   .hero{padding-top:calc(var(--hdr) + clamp(150px,40vw,300px))}
@@ -459,8 +526,8 @@ dialog h2{font-size:2rem}
   .client-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  :root{--hdr:64px}
-  .acts .btn.sm{display:none}
+  :root{--hdr:72px}
+  .nav-cta{display:none}
   .hero-foot{flex-direction:column;align-items:stretch}
   .cta .btn{flex:1 1 auto}
   .work-head{flex-direction:column;align-items:flex-start}
@@ -478,9 +545,6 @@ dialog h2{font-size:2rem}
 @media (max-width:380px){
   .top-row{gap:12px}
   .acts{gap:6px}
-  .round:not(.language-toggle){width:38px}
-  .round{height:38px}
-  .language-toggle{padding:0 10px}
   .logo img{height:21px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -488,4 +552,5 @@ dialog h2{font-size:2rem}
   .work-img img{transform:none}
   .js .loader{display:none}
   .marquee-track{animation:none}
+  .links>a,.links-foot{transition-delay:0s!important}
 }
