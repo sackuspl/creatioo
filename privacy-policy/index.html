@@ -68,7 +68,7 @@
   <div class="wrap">
     <p class="label" data-in="1">Dokumenty</p>
     <h1 class="pg-title"><span class="line"><span>Polityka prywatności</span></span></h1>
-    <p class="upd" data-in="2">Ostatnia aktualizacja: <time datetime="2026-08-27">27.08.2026</time></p>
+    <p class="upd" data-in="2">Ostatnia aktualizacja: <time datetime="2026-12-12">12.12.2026</time></p>
   </div>
 </section>
 
@@ -151,9 +151,11 @@
         <li>prowadzenia rozmów dotyczących ewentualnej współpracy,</li>
         <li>obsługi i moderacji przesyłanych opinii,</li>
         <li>realizacji współpracy, jeśli do niej dojdzie,</li>
+        <li>prowadzenia zbiorczych statystyk odwiedzin, aby rozwijać stronę,</li>
         <li>ochrony praw administratora, jeśli będzie to konieczne.</li>
       </ul>
       <p>Podstawą prawną przetwarzania jest, w zależności od sytuacji: podjęcie działań przed zawarciem umowy oraz wykonanie umowy (art. 6 ust. 1 lit. b RODO), prawnie uzasadniony interes administratora polegający na udzielaniu odpowiedzi na zapytania i obsłudze korespondencji (art. 6 ust. 1 lit. f RODO), a w przypadku dochodzenia lub obrony przed roszczeniami również prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).</p>
+      <p>Statystyki odwiedzin prowadzone są na podstawie prawnie uzasadnionego interesu administratora, polegającego na poznaniu sposobu korzystania ze strony i jej rozwijaniu (art. 6 ust. 1 lit. f RODO). Można się im sprzeciwić, kontaktując się z administratorem, albo zablokować w przeglądarce skrypt static.cloudflareinsights.com. Strona działa wtedy tak samo.</p>
     </section>
     <section id="przechowywanie">
       <h2>Przechowywanie danych</h2>
@@ -178,7 +180,8 @@
       <h2>Cookies i dane techniczne</h2>
       <p>Serwis wykorzystuje mechanizm <code>localStorage</code> przeglądarki do zapamiętania wybranego motywu (jasnego lub ciemnego) i języka strony. Te preferencje pozostają w przeglądarce użytkownika i nie są przesyłane do administratora ani podmiotów zewnętrznych.</p>
       <p>Przy wysyłaniu opinii przeglądarka zapisuje również losowy identyfikator urządzenia. Jest on przesyłany wraz z opinią do Firebase, aby ograniczać wielokrotne zgłoszenia z tego samego urządzenia. Nie służy do analityki ani marketingu.</p>
-      <p>Serwis nie wykorzystuje narzędzi analitycznych ani marketingowych, takich jak Google Analytics, Google Tag Manager czy Meta Pixel, oraz nie stosuje plików cookies służących do śledzenia użytkowników.</p>
+      <p>Do liczenia odwiedzin serwis używa Cloudflare Web Analytics. Narzędzie nie zapisuje niczego na urządzeniu użytkownika (nie używa plików cookies ani pamięci przeglądarki), nie tworzy profili i nie śledzi użytkowników na innych stronach. Administrator widzi wyłącznie dane zbiorcze: odwiedzane podstrony, stronę odsyłającą, kraj, rodzaj przeglądarki i urządzenia oraz czas ładowania strony.</p>
+      <p>Serwis nie wykorzystuje Google Analytics, Google Tag Manager, Meta Pixel ani innych narzędzi marketingowych i nie stosuje plików cookies służących do śledzenia użytkowników.</p>
     </section>
     <section id="uslugi-zewnetrzne">
       <h2>Zewnętrzne usługi</h2>
@@ -190,6 +193,7 @@
         <li><strong>Google Fonts</strong>, usługa dostarczająca czcionki wykorzystywane w warstwie wizualnej strony.</li>
         <li><strong>Firebase (Google)</strong>, infrastruktura wykorzystywana do obsługi i przechowywania danych przesyłanych za pośrednictwem formularza opinii.</li>
         <li><strong>Formspree</strong>, usługa wykorzystywana do obsługi wiadomości przesyłanych za pośrednictwem formularza kontaktowego.</li>
+        <li><strong>Cloudflare Web Analytics</strong>, usługa zbierająca zbiorcze statystyki odwiedzin strony, bez plików cookies.</li>
       </ul>
       <p>Korzystanie z powyższych usług może wiązać się z przetwarzaniem danych przez ich dostawców, na zasadach określonych w ich własnych politykach prywatności.</p>
     </section>
@@ -242,5 +246,6 @@
 <script defer src="../js/common.js?v=20261211"></script>
 <script defer src="../assets/vendor/lenis.min.js"></script>
 <script defer src="../js/page.js"></script>
+<!-- Cloudflare Web Analytics (cookieless, see privacy policy) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34547619be844cb3ab2eff51f07245aa"}'></script>
 </body>
 </html>
