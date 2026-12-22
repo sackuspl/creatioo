@@ -177,9 +177,13 @@
     const btn = $('button[type=submit]', form);
     btn.disabled = true;
     try {
-      const id = deviceId();
-      await db.collection('pendingReviews').add({ name, role: f.get('role').trim(), text, stars, status: 'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp(), deviceId: id });
-      await db.collection('reviewCooldowns').doc(id).set({ lastSubmit: firebase.firestore.FieldValue.serverTimestamp() });
+      // The review and this device's cooldown stamp go in one batch: the rules accept
+      // a review only together with its stamp (firestore.rules), at most once a day.
+      const id = deviceId(), now = firebase.firestore.FieldValue.serverTimestamp();
+      const batch = db.batch();
+      batch.set(db.collection('pendingReviews').doc(), { name, role: f.get('role').trim(), text, stars, status: 'pending', createdAt: now, deviceId: id });
+      batch.set(db.collection('reviewCooldowns').doc(id), { lastSubmit: now });
+      await batch.commit();
       form.reset(); paint(5);
       say('Dziękuję! Opinia pojawi się po zatwierdzeniu.', 'ok');
       setTimeout(closeDlg, 1800);

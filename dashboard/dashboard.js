@@ -1256,21 +1256,38 @@ function deleteGalleryItem(id) {
 
 
 
-/* Cloudinary upload (unsigned preset) */
+/* Cloudinary upload, signed. Cloudinary takes a file only with a signature made from the
+   account's secret, which never reaches the browser: lab.creatioo.pl checks that the owner
+   is signed in here and signs each upload (server/studio.ts in the creatioo-lab repository). */
 
-const CLOUDINARY_CLOUD_NAME = 'dafgacxhm';
-const CLOUDINARY_UPLOAD_PRESET = 'dashboard_unsigned';
+const CLOUDINARY_SIGNER = 'https://lab.creatioo.pl/api/studio/upload-signature';
 const MAX_UPLOAD_MB = 5;
 
-async function uploadToCloudinary(file) {
+/** The form for one upload: the file plus a fresh signature for the signed-in owner. */
+async function signedUploadForm(file) {
+  const user = auth && auth.currentUser;
+  if (!user) throw new Error('Zaloguj się ponownie.');
+  let res;
+  try {
+    res = await fetch(CLOUDINARY_SIGNER, { method: 'POST', headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+  } catch (e) {
+    throw new Error('Brak połączenia z serwerem uploadu.');
+  }
+  if (res.status === 401) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+  if (!res.ok) throw new Error('Serwer uploadu jest chwilowo niedostępny.');
+  const s = await res.json();
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  formData.append('api_key', s.apiKey);
+  formData.append('timestamp', s.timestamp);
+  formData.append('upload_preset', s.uploadPreset);
+  formData.append('signature', s.signature);
+  return { formData, endpoint: `https://api.cloudinary.com/v1_1/${s.cloudName}` };
+}
 
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: 'POST', body: formData }
-  );
+async function uploadToCloudinary(file) {
+  const { formData, endpoint } = await signedUploadForm(file);
+  const res = await fetch(`${endpoint}/image/upload`, { method: 'POST', body: formData });
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -1328,13 +1345,11 @@ setupCloudinaryUpload({ fileInputId: 'pFile', urlInputId: 'pUrl', btnId: 'pUploa
 /* Video upload to Cloudinary, with progress shown on the button */
 const MAX_VIDEO_MB = 100;
 
-function uploadVideoToCloudinary(file, onProgress) {
+async function uploadVideoToCloudinary(file, onProgress) {
+  const { formData, endpoint } = await signedUploadForm(file);
   return new Promise((resolve, reject) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`);
+    xhr.open('POST', `${endpoint}/video/upload`);
     xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
     xhr.onload = () => {
       let data = {};

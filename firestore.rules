@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Firestore rules for creatioo.pl. The live copy is in the Firebase console
+// (Firestore Database -> Rules); paste this file there and press Publish.
+//
+// - The site's content (reviews, clients, gallery, projects) is public to read
+//   and only the owner's account may change it.
+// - Visitors may only send a review for approval. Each one must arrive together
+//   with its device's cooldown stamp (one batch, js/home.js), so one device can
+//   send at most one review per 24 hours, and every field is checked.
+// - Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null && request.auth.uid == "ZVHjPfNAFePVc5WGX0qsHhWFnSx2";
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /clients/{clientId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /gallery/{galleryId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /pendingReviews/{pendingId} {
+      function cooldown(id) {
+        return /databases/$(database)/documents/reviewCooldowns/$(id);
+      }
+      function validReview(d) {
+        return d.keys().hasOnly(['name', 'role', 'text', 'stars', 'status', 'createdAt', 'deviceId'])
+          && d.keys().hasAll(['name', 'text', 'stars', 'status', 'createdAt', 'deviceId'])
+          && d.name is string && d.name.size() > 0 && d.name.size() < 100
+          && (!('role' in d) || (d.role is string && d.role.size() < 100))
+          && d.text is string && d.text.size() > 0 && d.text.size() < 1000
+          && d.stars is int && d.stars >= 1 && d.stars <= 5
+          && d.status == 'pending'
+          && d.createdAt == request.time
+          && d.deviceId is string && d.deviceId.size() > 10 && d.deviceId.size() <= 100;
+      }
+
+      allow create: if validReview(request.resource.data)
+        // the device has not sent a review in the last 24 hours ...
+        && (!exists(cooldown(request.resource.data.deviceId))
+            || get(cooldown(request.resource.data.deviceId)).data.lastSubmit < request.time - duration.value(24, 'h'))
+        // ... and stamps its cooldown in the same batch.
+        && getAfter(cooldown(request.resource.data.deviceId)).data.lastSubmit == request.time;
+
+      allow read, update, delete: if isOwner();
+    }
+
+    // Read only by the rules above, never by the browser.
+    match /reviewCooldowns/{deviceId} {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['lastSubmit'])
+        && request.resource.data.lastSubmit == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['lastSubmit'])
+        && request.resource.data.lastSubmit == request.time
+        && resource.data.lastSubmit < request.time - duration.value(24, 'h');
+      allow delete: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
