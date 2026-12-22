@@ -248,7 +248,7 @@
   "Nie udało się wysłać. Spróbuj ponownie.": "Couldn't send your review. Please try again.",
   "Wysyłanie...": "Sending...",
   "Wiadomość wysłana. Odpowiem najszybciej, jak się da.": "Message sent. I'll reply as soon as I can.",
-  "Nie udało się wysłać. Napisz bezpośrednio na creatioopl@gmail.com.": "Couldn't send your message. Please email creatioopl@gmail.com directly.",
+  "Nie udało się wysłać. Napisz bezpośrednio:": "Couldn't send your message. Email me directly:",
   "Logotypy": "Logos",
   "Bannery": "Banners",
   "Miniatury": "Thumbnails",

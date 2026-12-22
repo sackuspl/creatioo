@@ -8,12 +8,20 @@ rules_version = '2';
 // - Visitors may only send a review for approval. Each one must arrive together
 //   with its device's cooldown stamp (one batch, js/home.js), so one device can
 //   send at most one review per 24 hours, and every field is checked.
+// - Document ids a visitor chooses must look like the ones the site makes
+//   (an automatic id, a random device id), so no id can carry markup into the
+//   dashboard.
 // - Everything else is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isOwner() {
       return request.auth != null && request.auth.uid == "ZVHjPfNAFePVc5WGX0qsHhWFnSx2";
+    }
+
+    // crypto.randomUUID() or the "dev-..." fallback in js/home.js.
+    function isDeviceId(id) {
+      return id is string && id.matches('^[A-Za-z0-9-]{11,100}$');
     }
 
     match /reviews/{reviewId} {
@@ -46,10 +54,12 @@ service cloud.firestore {
           && d.stars is int && d.stars >= 1 && d.stars <= 5
           && d.status == 'pending'
           && d.createdAt == request.time
-          && d.deviceId is string && d.deviceId.size() > 10 && d.deviceId.size() <= 100;
+          && isDeviceId(d.deviceId);
       }
 
-      allow create: if validReview(request.resource.data)
+      // A Firestore automatic id: 20 letters and digits (.doc() in js/home.js).
+      allow create: if pendingId.matches('^[A-Za-z0-9]{20}$')
+        && validReview(request.resource.data)
         // the device has not sent a review in the last 24 hours ...
         && (!exists(cooldown(request.resource.data.deviceId))
             || get(cooldown(request.resource.data.deviceId)).data.lastSubmit < request.time - duration.value(24, 'h'))
@@ -62,9 +72,11 @@ service cloud.firestore {
     // Read only by the rules above, never by the browser.
     match /reviewCooldowns/{deviceId} {
       allow read: if false;
-      allow create: if request.resource.data.keys().hasOnly(['lastSubmit'])
+      allow create: if isDeviceId(deviceId)
+        && request.resource.data.keys().hasOnly(['lastSubmit'])
         && request.resource.data.lastSubmit == request.time;
-      allow update: if request.resource.data.keys().hasOnly(['lastSubmit'])
+      allow update: if isDeviceId(deviceId)
+        && request.resource.data.keys().hasOnly(['lastSubmit'])
         && request.resource.data.lastSubmit == request.time
         && resource.data.lastSubmit < request.time - duration.value(24, 'h');
       allow delete: if isOwner();

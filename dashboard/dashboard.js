@@ -227,9 +227,10 @@ function renderReviews() {
         <div class="drag-meta">${escHtml(r.role || '')} · <span class="stars-preview">${starsHtml}</span></div>
       </div>
       <div class="drag-actions">
-        <button class="btn-icon edit" title="Edytuj" onclick="openReviewModal('${r.id}')"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
-        <button class="btn-icon del"  title="Usuń"   onclick="deleteReview('${r.id}')"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
+        <button class="btn-icon edit" type="button" title="Edytuj"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
+        <button class="btn-icon del"  type="button" title="Usuń"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
       </div>`;
+    onRowButtons(el, { '.edit': () => openReviewModal(r.id), '.del': () => deleteReview(r.id) });
 
     setupDrag(el, 'reviews');
     listEl.appendChild(el);
@@ -391,9 +392,10 @@ function renderPending() {
         <div class="drag-meta" style="margin-top:4px;">${escHtml(r.text || '')}</div>
       </div>
       <div class="drag-actions">
-        <button class="btn-icon ok" title="Zatwierdź" onclick="approvePending('${r.id}')"><i class="icon--fa6-solid icon--fa6-solid--check"></i></button>
-        <button class="btn-icon del" title="Odrzuć" onclick="rejectPending('${r.id}')"><i class="icon--fa6-solid icon--fa6-solid--xmark"></i></button>
+        <button class="btn-icon ok" type="button" title="Zatwierdź"><i class="icon--fa6-solid icon--fa6-solid--check"></i></button>
+        <button class="btn-icon del" type="button" title="Odrzuć"><i class="icon--fa6-solid icon--fa6-solid--xmark"></i></button>
       </div>`;
+    onRowButtons(el, { '.ok': () => approvePending(r.id), '.del': () => rejectPending(r.id) });
 
     listEl.appendChild(el);
   });
@@ -493,9 +495,10 @@ function renderClients() {
         <div class="drag-meta is-host">${c.imageUrl ? escHtml(hostOf(c.imageUrl)) : 'Brak adresu'}</div>
       </div>
       <div class="drag-actions">
-        <button class="btn-icon edit" title="Edytuj" onclick="openClientModal('${c.id}')"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
-        <button class="btn-icon del"  title="Usuń"   onclick="deleteClient('${c.id}')"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
+        <button class="btn-icon edit" type="button" title="Edytuj"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
+        <button class="btn-icon del"  type="button" title="Usuń"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
       </div>`;
+    onRowButtons(el, { '.edit': () => openClientModal(c.id), '.del': () => deleteClient(c.id) });
 
     setupDrag(el, 'clients');
     listEl.appendChild(el);
@@ -640,9 +643,10 @@ function renderProjects() {
         <div class="drag-meta is-host">${p.imageUrl ? escHtml(hostOf(p.imageUrl)) : 'Brak adresu'}</div>
       </div>
       <div class="drag-actions">
-        <button class="btn-icon edit" title="Edytuj" onclick="openProjectModal('${p.id}')"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
-        <button class="btn-icon del"  title="Usuń"   onclick="deleteProject('${p.id}')"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
+        <button class="btn-icon edit" type="button" title="Edytuj"><i class="icon--fa6-solid icon--fa6-solid--pen"></i></button>
+        <button class="btn-icon del"  type="button" title="Usuń"><i class="icon--fa6-solid icon--fa6-solid--trash"></i></button>
       </div>`;
+    onRowButtons(el, { '.edit': () => openProjectModal(p.id), '.del': () => deleteProject(p.id) });
 
     setupDrag(el, 'projects');
     listEl.appendChild(el);
@@ -833,7 +837,16 @@ function hostOf(u) {
 
 function escHtml(str) {
   if (!str) return '';
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* Wires a list row's buttons. The document id reaches the handler through the
+   closure, never through HTML, so no id (some are chosen by visitors) can turn
+   into code in the owner's session. */
+function onRowButtons(el, handlers) {
+  for (const [selector, handler] of Object.entries(handlers)) {
+    el.querySelector(selector).addEventListener('click', handler);
+  }
 }
 
 /* Close modals on Escape */
@@ -971,15 +984,14 @@ function renderGallery() {
         </div>
       </div>
       <div class="drag-actions">
-        <button class="btn-icon edit" title="Edytuj"
-          onclick="openGalleryModal('${g.id}')">
+        <button class="btn-icon edit" type="button" title="Edytuj">
           <i class="icon--fa6-solid icon--fa6-solid--pen"></i>
         </button>
-        <button class="btn-icon del" title="Usuń"
-          onclick="deleteGalleryItem('${g.id}')">
+        <button class="btn-icon del" type="button" title="Usuń">
           <i class="icon--fa6-solid icon--fa6-solid--trash"></i>
         </button>
       </div>`;
+    onRowButtons(el, { '.edit': () => openGalleryModal(g.id), '.del': () => deleteGalleryItem(g.id) });
 
     if (cat !== 'all') setupGalleryDrag(el);
     listEl.appendChild(el);

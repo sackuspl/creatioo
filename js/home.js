@@ -205,7 +205,9 @@
       if (!r.ok) throw new Error('send');
       cf.reset(); cs.className = 'note ok'; cs.textContent = 'Wiadomość wysłana. Odpowiem najszybciej, jak się da.';
     } catch (err) {
-      cs.className = 'note err'; cs.textContent = 'Nie udało się wysłać. Napisz bezpośrednio na creatioopl@gmail.com.';
+      // Also what a visitor sees if the form service is down or over its monthly limit.
+      const mail = Object.assign(document.createElement('a'), { href: 'mailto:creatioopl@gmail.com', textContent: 'creatioopl@gmail.com' });
+      cs.className = 'note err'; cs.replaceChildren('Nie udało się wysłać. Napisz bezpośrednio: ', mail);
     }
     b.disabled = false;
   });
