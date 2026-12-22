@@ -227,7 +227,7 @@
   ", usługa zbierająca zbiorcze statystyki odwiedzin strony, bez plików cookies.": ", a service that collects aggregate visit statistics for the website, without cookies.",
   "W celu prawidłowego działania strony wykorzystywane są następujące usługi zewnętrzne:": "The website uses the following third-party services:",
   ", usługa hostingu grafik, z której ładowane są zdjęcia projektów prezentowanych w portfolio (res.cloudinary.com).": ", an image hosting service used to load portfolio project images (res.cloudinary.com).",
-  ", usługa dostarczająca czcionki wykorzystywane w warstwie wizualnej strony.": ", which supplies the fonts used on the website.",
+  ", hosting strony. Z serwerów GitHub ładowane są pliki strony, w tym czcionki, a przy każdej wizycie przetwarzany jest adres IP i dane techniczne przeglądarki.": ", the website's hosting. GitHub's servers deliver the website's files, including its fonts, and process the IP address and technical browser data on every visit.",
   ", infrastruktura wykorzystywana do obsługi i przechowywania danych przesyłanych za pośrednictwem formularza opinii.": ", infrastructure used to process and store data submitted through the review form.",
   ", usługa wykorzystywana do obsługi wiadomości przesyłanych za pośrednictwem formularza kontaktowego.": ", a service used to process messages submitted through the contact form.",
   "Korzystanie z powyższych usług może wiązać się z przetwarzaniem danych przez ich dostawców, na zasadach określonych w ich własnych politykach prywatności.": "Using these services may involve data processing by their providers under their own privacy policies.",
