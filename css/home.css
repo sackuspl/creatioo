@@ -411,7 +411,6 @@ body::after{content:"";position:fixed;inset:0;z-index:250;pointer-events:none;op
 .form .btn{justify-self:start;margin-top:8px}
 .form-privacy{font-size:.8125rem;color:var(--faint)}
 .form-privacy a{text-decoration:underline;text-underline-offset:3px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .note{font-size:.875rem;color:var(--mut);min-height:1.2em}
 .note.ok{color:#46d483}.note.err{color:#ff6b6b}
 .note a{text-decoration:underline;text-underline-offset:3px}

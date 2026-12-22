@@ -255,10 +255,12 @@
       const r = await fetch(cf.action, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: f.get('name'), email: f.get('email'), type: f.get('type'), message: f.get('message'), website: f.get('website'), lang: pageLang(), token }),
+        body: JSON.stringify({ name: f.get('name'), email: f.get('email'), type: f.get('type'), message: f.get('message'), website: f.get('hp'), lang: pageLang(), token }),
       });
       if (r.ok) { cf.reset(); contactSay('ok', 'Wiadomość wysłana. Odpowiem najszybciej, jak się da.'); }
       else if (r.status === 400) contactSay('err', 'Sprawdź adres e-mail i treść wiadomości. Jeśli wszystko się zgadza, napisz bezpośrednio: ', mailLink());
+      // The server's own Turnstile check said no (for example an expired check): a retry gets a fresh one.
+      else if (r.status === 403) contactSay('err', 'Nie udało się potwierdzić, że nie jesteś botem. Spróbuj ponownie albo napisz bezpośrednio: ', mailLink());
       else throw new Error('send');
     } catch {
       // Also what a visitor sees if the server or Brevo is down.

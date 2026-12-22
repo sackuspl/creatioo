@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="stylesheet" href="css/fonts.css?v=20261222">
-<link rel="stylesheet" href="css/home.css?v=20261223">
+<link rel="stylesheet" href="css/home.css?v=20261224">
 <script>try{const r=document.documentElement;const q=new URLSearchParams(location.search).get('lang');r.dataset.lang=(q==='en'||q==='pl')?q:(localStorage.getItem('language')==='en'?'en':'pl');r.lang=r.dataset.lang;r.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark';if(sessionStorage.getItem('intro'))r.classList.add('skip-intro','is-ready')}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('is-ready')},6000)</script>
 </head>
 <body id="pageTop">
@@ -265,7 +265,8 @@
         </div>
       </div>
       <form class="form" id="cform" action="https://lab.creatioo.pl/api/studio/contact" method="POST" data-turnstile="0x4AAAAAAGsOCl3O7kL6eUcP">
-        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <!-- Bot trap: hidden outright and neutrally named so browser autofill skips it; sent as "website". -->
+        <input type="text" name="hp" autocomplete="off" hidden>
         <div class="form-row">
           <label>Imię<input type="text" name="name" placeholder="Jan Kowalski" required maxlength="100" autocomplete="name"></label>
           <label>Twój e-mail<input type="email" name="email" placeholder="jan@firma.pl" required maxlength="254" autocomplete="email"></label>
@@ -399,7 +400,7 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script defer src="js/firebase-init.js"></script>
-<script defer src="js/home.js?v=20261223"></script>
+<script defer src="js/home.js?v=20261224"></script>
 <!-- Cloudflare Web Analytics (cookieless, see privacy policy) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34547619be844cb3ab2eff51f07245aa"}'></script>
 </body>
 </html>
