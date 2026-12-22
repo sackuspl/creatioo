@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" href="../assets/images/creatioo-icon.png">
 <link rel="apple-touch-icon" href="../assets/images/creatioo-icon.png">
 <link rel="stylesheet" href="../css/fonts.css?v=20261222">
-<link rel="stylesheet" href="../css/home.css?v=20261222">
+<link rel="stylesheet" href="../css/home.css?v=20261223">
 <link rel="stylesheet" href="../css/pages.css?v=20261203">
 <script>try{const r=document.documentElement;const q=new URLSearchParams(location.search).get('lang');r.dataset.lang=(q==='en'||q==='pl')?q:(localStorage.getItem('language')==='en'?'en':'pl');r.lang=r.dataset.lang;r.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark'}catch(e){}document.documentElement.classList.add('js','is-ready')</script>
 </head>
@@ -122,6 +122,7 @@
         <li>Treść wiadomości</li>
       </ul>
       <p>Podane dane są przetwarzane wyłącznie w celu udzielenia odpowiedzi na wiadomość, kontaktu z osobą wysyłającą formularz, ustalenia szczegółów potencjalnej współpracy oraz, jeśli do niej dojdzie, jej przygotowania i realizacji.</p>
+      <p>Wiadomość z formularza trafia przez serwer creatioo lab (Cloudflare) do usługi Brevo, która dostarcza ją na skrzynkę e-mail administratora. Serwer nie zapisuje wiadomości. Przy wysyłaniu formularz korzysta z Cloudflare Turnstile, który sprawdza, czy wiadomość wysyła człowiek. Turnstile ładuje się dopiero po rozpoczęciu wypełniania formularza.</p>
     </section>
     <section id="formularz-opinii">
       <h2>Formularz opinii</h2>
@@ -192,7 +193,8 @@
         <li><strong>TikTok</strong>, serwis wideo, z którego odtwarzane są niektóre filmy w portfolio. Odtwarzacz TikToka (tiktok.com) ładuje się dopiero po otwarciu filmu.</li>
         <li><strong>GitHub Pages (GitHub, Inc.)</strong>, hosting strony. Z serwerów GitHub ładowane są pliki strony, w tym czcionki, a przy każdej wizycie przetwarzany jest adres IP i dane techniczne przeglądarki.</li>
         <li><strong>Firebase (Google)</strong>, infrastruktura wykorzystywana do obsługi i przechowywania danych przesyłanych za pośrednictwem formularza opinii.</li>
-        <li><strong>Formspree</strong>, usługa wykorzystywana do obsługi wiadomości przesyłanych za pośrednictwem formularza kontaktowego.</li>
+        <li><strong>Brevo (Sendinblue SAS, Francja)</strong>, usługa dostarczająca wiadomości z formularza kontaktowego na skrzynkę e-mail administratora.</li>
+        <li><strong>Cloudflare Workers i Turnstile</strong>, serwer, przez który przechodzą wiadomości z formularza kontaktowego, oraz ochrona formularza przed botami.</li>
         <li><strong>Cloudflare Web Analytics</strong>, usługa zbierająca zbiorcze statystyki odwiedzin strony, bez plików cookies.</li>
       </ul>
       <p>Korzystanie z powyższych usług może wiązać się z przetwarzaniem danych przez ich dostawców, na zasadach określonych w ich własnych politykach prywatności.</p>
@@ -205,10 +207,9 @@
         <li>Google LLC: Firebase, YouTube oraz skrzynka Gmail, na którą trafiają wiadomości,</li>
         <li>GitHub, Inc.: hosting strony,</li>
         <li>Cloudinary, Inc.: grafiki w portfolio,</li>
-        <li>Cloudflare, Inc.: statystyki odwiedzin,</li>
+        <li>Cloudflare, Inc.: statystyki odwiedzin, serwer formularza kontaktowego i Turnstile,</li>
         <li>Discord, Inc.: kontakt przez Discord.</li>
       </ul>
-      <p>Formspree, Inc. (USA), który obsługuje formularz kontaktowy, nie jest objęty Data Privacy Framework. Dane z formularza trafiają do Formspree na żądanie osoby, która go wysyła, ponieważ jest to niezbędne do podjęcia działań przed ewentualnym zawarciem umowy (art. 49 ust. 1 lit. b RODO). Osoby, które nie chcą przekazywać danych tej usłudze, mogą napisać bezpośrednio na adres <a href="mailto:creatioopl@gmail.com">creatioopl@gmail.com</a>.</p>
       <p>Odtwarzacze YouTube i TikTok ładują się dopiero po otwarciu filmu. Od tej chwili te serwisy przetwarzają dane na własnych zasadach, opisanych w ich politykach prywatności, także w zakresie przekazywania danych poza EOG.</p>
       <p>Listę firm objętych Data Privacy Framework prowadzi Departament Handlu USA: <a href="https://www.dataprivacyframework.gov/list" target="_blank" rel="noopener" translate="no">dataprivacyframework.gov</a>.</p>
     </section>
@@ -257,7 +258,7 @@
   </div>
 </footer>
 
-<script defer src="../js/i18n.js"></script>
+<script defer src="../js/i18n.js?v=20261223"></script>
 <script defer src="../js/common.js?v=20261211"></script>
 <script defer src="../assets/vendor/lenis.min.js"></script>
 <script defer src="../js/page.js"></script>

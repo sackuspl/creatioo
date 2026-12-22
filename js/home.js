@@ -194,20 +194,75 @@
     btn.disabled = false;
   });
 
-  /* Contact form */
-  const cf = $('#cform'), cs = $('#cstatus');
+  /* Contact form. The message goes to the lab's server (lab.creatioo.pl/api/studio/contact),
+     which checks Turnstile and has Brevo email it to the studio inbox. Turnstile loads only
+     once someone starts filling in the form, and stays invisible unless Cloudflare asks for a
+     click (then #cfCheck is shown). */
+  const cf = $('#cform'), cs = $('#cstatus'), cfCheck = $('#cfCheck');
+  const mailLink = () => Object.assign(document.createElement('a'), { href: 'mailto:creatioopl@gmail.com', textContent: 'creatioopl@gmail.com' });
+  const contactSay = (kind, ...parts) => { cs.className = kind ? `note ${kind}` : 'note'; cs.replaceChildren(...parts); };
+  const pageLang = () => document.documentElement.dataset.lang === 'en' ? 'en' : 'pl';
+  let tsScript = null, tsWidget = null, tsWaiting = null;
+  const loadTurnstile = () => tsScript ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile'));
+    s.onerror = () => { tsScript = null; reject(new Error('turnstile')); };
+    document.head.append(s);
+  });
+  const settle = (how, value) => { cfCheck.classList.remove('is-on'); const w = tsWaiting; tsWaiting = null; w?.[how](value); };
+  const turnstileReady = async () => {
+    const ts = await loadTurnstile();
+    tsWidget ??= ts.render(cfCheck, {
+      sitekey: cf.dataset.turnstile,
+      language: pageLang(),
+      theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+      appearance: 'interaction-only',
+      execution: 'execute',
+      callback: token => settle('resolve', token),
+      'error-callback': () => settle('reject', new Error('turnstile')),
+      'before-interactive-callback': () => cfCheck.classList.add('is-on'),
+    });
+    return ts;
+  };
+  /* A fresh single-use token for each send. A person may need a moment to tick the box. */
+  const turnstileToken = async () => {
+    const ts = await turnstileReady();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => settle('reject', new Error('timeout')), 60000);
+      tsWaiting = { resolve: t => { clearTimeout(timer); resolve(t); }, reject: e => { clearTimeout(timer); reject(e); } };
+      ts.reset(tsWidget);
+      ts.execute(tsWidget);
+    });
+  };
+  cf.addEventListener('focusin', () => { turnstileReady().catch(() => {}); }, { once: true });
   cf.addEventListener('submit', async e => {
     e.preventDefault();
     const b = $('button[type=submit]', cf);
-    b.disabled = true; cs.className = 'note'; cs.textContent = 'Wysyłanie...';
+    if (b.disabled) return;
+    b.disabled = true; contactSay('', 'Wysyłanie...');
+    const f = new FormData(cf);
+    let token;
     try {
-      const r = await fetch(cf.action, { method: 'POST', body: new FormData(cf), headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error('send');
-      cf.reset(); cs.className = 'note ok'; cs.textContent = 'Wiadomość wysłana. Odpowiem najszybciej, jak się da.';
-    } catch (err) {
-      // Also what a visitor sees if the form service is down or over its monthly limit.
-      const mail = Object.assign(document.createElement('a'), { href: 'mailto:creatioopl@gmail.com', textContent: 'creatioopl@gmail.com' });
-      cs.className = 'note err'; cs.replaceChildren('Nie udało się wysłać. Napisz bezpośrednio: ', mail);
+      token = await turnstileToken();
+    } catch {
+      contactSay('err', 'Nie udało się potwierdzić, że nie jesteś botem. Spróbuj ponownie albo napisz bezpośrednio: ', mailLink());
+      b.disabled = false;
+      return;
+    }
+    try {
+      const r = await fetch(cf.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: f.get('name'), email: f.get('email'), type: f.get('type'), message: f.get('message'), website: f.get('website'), lang: pageLang(), token }),
+      });
+      if (r.ok) { cf.reset(); contactSay('ok', 'Wiadomość wysłana. Odpowiem najszybciej, jak się da.'); }
+      else if (r.status === 400) contactSay('err', 'Sprawdź adres e-mail i treść wiadomości. Jeśli wszystko się zgadza, napisz bezpośrednio: ', mailLink());
+      else throw new Error('send');
+    } catch {
+      // Also what a visitor sees if the server or Brevo is down.
+      contactSay('err', 'Nie udało się wysłać. Napisz bezpośrednio: ', mailLink());
     }
     b.disabled = false;
   });

@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link rel="stylesheet" href="css/fonts.css?v=20261222">
-<link rel="stylesheet" href="css/home.css?v=20261222">
+<link rel="stylesheet" href="css/home.css?v=20261223">
 <script>try{const r=document.documentElement;const q=new URLSearchParams(location.search).get('lang');r.dataset.lang=(q==='en'||q==='pl')?q:(localStorage.getItem('language')==='en'?'en':'pl');r.lang=r.dataset.lang;r.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark';if(sessionStorage.getItem('intro'))r.classList.add('skip-intro','is-ready')}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('is-ready')},6000)</script>
 </head>
 <body id="pageTop">
@@ -264,12 +264,11 @@
           <a href="https://discord.com/users/662788934266388510" target="_blank" rel="noopener"><span>Discord</span><b>sackypl</b><i class="ar" aria-hidden="true"></i></a>
         </div>
       </div>
-      <form class="form" id="cform" action="https://formspree.io/f/mbgrgnye" method="POST">
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-        <input type="hidden" name="_subject" value="Nowe zapytanie z formularza kontaktowego">
+      <form class="form" id="cform" action="https://lab.creatioo.pl/api/studio/contact" method="POST" data-turnstile="0x4AAAAAAGsOCl3O7kL6eUcP">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <div class="form-row">
-          <label>Imię<input type="text" name="name" placeholder="Jan Kowalski" required autocomplete="name"></label>
-          <label>Twój e-mail<input type="email" name="email" placeholder="jan@firma.pl" required autocomplete="email"></label>
+          <label>Imię<input type="text" name="name" placeholder="Jan Kowalski" required maxlength="100" autocomplete="name"></label>
+          <label>Twój e-mail<input type="email" name="email" placeholder="jan@firma.pl" required maxlength="254" autocomplete="email"></label>
         </div>
         <div class="field">
           <span class="field-label" id="typeLabel">Rodzaj projektu</span>
@@ -282,10 +281,11 @@
             <option>Inny projekt</option>
           </select>
         </div>
-        <label>Wiadomość<textarea name="message" rows="5" placeholder="Opisz swój projekt" required></textarea></label>
+        <label>Wiadomość<textarea name="message" rows="5" placeholder="Opisz swój projekt" required maxlength="5000"></textarea></label>
         <button class="btn" type="submit"><span class="btn-label">Wyślij wiadomość</span><span class="ar" aria-hidden="true"></span></button>
         <p class="form-privacy">Informacje o przetwarzaniu danych znajdziesz w <a href="privacy-policy/">polityce prywatności</a>.</p>
         <p class="note" id="cstatus" role="status"></p>
+        <div class="cf-check" id="cfCheck"></div>
       </form>
     </div>
   </div>
@@ -390,7 +390,7 @@
   }
 })();
 </script>
-<script defer src="js/i18n.js"></script>
+<script defer src="js/i18n.js?v=20261223"></script>
 <script defer src="js/common.js?v=20261211"></script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
@@ -399,7 +399,7 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script defer src="js/firebase-init.js"></script>
-<script defer src="js/home.js"></script>
+<script defer src="js/home.js?v=20261223"></script>
 <!-- Cloudflare Web Analytics (cookieless, see privacy policy) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34547619be844cb3ab2eff51f07245aa"}'></script>
 </body>
 </html>
